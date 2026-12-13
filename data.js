@@ -58,7 +58,7 @@ const PROFILE_DATA = {
   links: [
     { label: "CV / RESUME", href: "#cv", external: false },
     { label: "LINKEDIN", href: "https://www.linkedin.com/in/ananthakrishnan-r-298698260", external: true },
-    { label: "INSTAGRAM", href: "https://instagram.com/", external: true },
+    { label: "INSTAGRAM", href: "https://www.instagram.com/sloth.zip__", external: true },
     { label: "EMAIL", href: "mailto:rananthakrishnan98@gmail.com", external: false }
   ],
   chapters: [

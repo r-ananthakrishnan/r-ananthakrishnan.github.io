@@ -4,12 +4,15 @@
    ========================================================= */
 
 :root {
+  color-scheme: dark;
   --bg: #0d0d0d;
   --surface: #141414;
+  --card: var(--surface);
   --paper: var(--surface);
   --ink: #f4f4f0;
+  --text: var(--ink);
   --muted: #b0b0aa;
-  --border-color: var(--ink);
+  --border-color: #f4f4f0;
   --border: 2px solid var(--border-color);
   --shadow: 4px 4px 0 var(--border-color);
   --shadow-pressed: 2px 2px 0 var(--border-color);
@@ -18,11 +21,15 @@
   --font-mono: var(--font-sans);
 }
 
+html[data-theme="light"],
 [data-theme="light"] {
+  color-scheme: light;
   --bg: #f4f4f0;
   --surface: #eaeae5;
+  --card: var(--surface);
   --paper: var(--surface);
   --ink: #0d0d0d;
+  --text: var(--ink);
   --muted: #4a4a4a;
   --border-color: #0d0d0d;
   --border: 2px solid var(--border-color);

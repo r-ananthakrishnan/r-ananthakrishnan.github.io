@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=2" />
 </head>
 <body>
   <div class="site-shell">
@@ -274,7 +274,7 @@
     </footer>
   </div>
 
-  <script src="./data.js"></script>
+  <script src="./data.js?v=2"></script>
   <script>
     (function () {
       "use strict";
@@ -363,12 +363,6 @@
           li.innerHTML = `<span class="now-key">${escapeHtml(key)}</span><span class="now-val">${escapeHtml(val)}</span>`;
           nowList.appendChild(li);
         });
-
-        // Weather row in NOW //
-        const weatherLi = document.createElement("li");
-        weatherLi.className = "now-row";
-        weatherLi.innerHTML = `<span class="now-key">WEATHER</span><span class="now-val weather-inline" id="now-weather-text">Fetching ${escapeHtml(PROFILE_DATA.weather.city)} telemetry...</span>`;
-        nowList.appendChild(weatherLi);
 
         // Spotify fallback + icons + rotation
         const nowHeading = document.getElementById("now-playing-heading");
@@ -624,7 +618,6 @@
       async function fetchWeather() {
         const { city, lat, lon } = PROFILE_DATA.weather;
         const badge = document.getElementById("weather-badge");
-        const inline = document.getElementById("now-weather-text");
         const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
         try {
           const res = await fetch(url);
@@ -634,12 +627,13 @@
           if (!cw) throw new Error("Missing current_weather");
           const temp = Math.round(cw.temperature);
           const cond = wmoCodeToText(cw.weathercode);
-          const wind = Math.round(cw.windspeed);
-          badge.textContent = `${city.toUpperCase()}: ${temp}°C // ${cond}`;
-          inline.textContent = `${city}, UAE — ${temp}°C, ${cond} (Wind ${wind} km/h)`;
+          if (badge) {
+            badge.textContent = `${city.toUpperCase()}: ${temp}°C // ${cond}`;
+          }
         } catch (_err) {
-          badge.textContent = `${city.toUpperCase()}: LIVE N/A`;
-          inline.textContent = `${city}, UAE (Live telemetry offline)`;
+          if (badge) {
+            badge.textContent = `${city.toUpperCase()}: LIVE N/A`;
+          }
         }
       }
 
@@ -1192,21 +1186,25 @@
       }
 
       function initThemeToggle() {
-        const btn = document.getElementById("theme-toggle");
-        if (!btn) return;
+        const icons = typeof ICONS !== "undefined" ? ICONS : {};
 
         function syncButton(theme) {
+          const btn = document.getElementById("theme-toggle");
+          if (!btn) return;
           const isLight = theme === "light";
-          btn.innerHTML = isLight
-            ? `${ICONS.moon}<span>DARK</span>`
-            : `${ICONS.sun}<span>LIGHT</span>`;
+          const iconSvg = isLight ? (icons.moon || "") : (icons.sun || "");
+          const label = isLight ? "[ DARK ]" : "[ LIGHT ]";
+          btn.innerHTML = `${iconSvg}<span>${label}</span>`;
           btn.setAttribute("aria-pressed", isLight ? "true" : "false");
         }
 
         const current = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", current);
         syncButton(current);
 
-        btn.addEventListener("click", () => {
+        document.addEventListener("click", (e) => {
+          const toggleBtn = e.target.closest("#theme-toggle");
+          if (!toggleBtn) return;
           const active = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
           const nextTheme = active === "light" ? "dark" : "light";
           document.documentElement.setAttribute("data-theme", nextTheme);

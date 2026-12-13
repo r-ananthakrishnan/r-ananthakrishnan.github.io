@@ -21,9 +21,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=8" />
+  <link rel="stylesheet" href="./style.css?v=9" />
 </head>
 <body>
+  <canvas id="seasonal-canvas" aria-hidden="true"></canvas>
   <div class="site-shell">
     <!-- HEADER & SINGLE-LINE NAV -->
     <header class="site-header">
@@ -34,7 +35,8 @@
             <span class="blink-square" aria-hidden="true"></span>
             <span>DXB // ONLINE</span>
           </span>
-          <button id="theme-toggle" type="button" class="theme-toggle-btn" aria-label="Toggle color theme">[ LIGHT ]</button>
+          <button id="fx-toggle" class="theme-toggle-btn theme-btn" type="button" aria-label="Toggle seasonal pixel effect">[ FX: ON ]</button>
+          <button id="theme-toggle" type="button" class="theme-toggle-btn theme-btn" aria-label="Toggle color theme">[ LIGHT ]</button>
         </div>
       </div>
 
@@ -344,7 +346,11 @@
 
     <!-- FOOTER -->
     <footer class="site-footer">
-      <span>&copy; <span id="footer-year">2026</span> R ANANTHAKRISHNAN</span>
+      <span class="footer-meta">
+        <span id="footer-updated" class="footer-updated">UPDATED DEC 2026</span>
+        <span class="footer-sep" aria-hidden="true">//</span>
+        <span>&copy; <span id="footer-year">2026</span> R ANANTHAKRISHNAN</span>
+      </span>
       <span>
         INSPIRED BY
         <a href="https://xinrui-z.github.io" target="_blank" rel="noopener noreferrer" class="footer-link">XINRUI-Z.GITHUB.IO</a>
@@ -352,7 +358,7 @@
     </footer>
   </div>
 
-  <script src="./data.js?v=9"></script>
+  <script src="./data.js?v=10"></script>
   <script>
     (function () {
       "use strict";
@@ -1528,9 +1534,148 @@
         });
       }
 
+      function initSeasonalFx() {
+        const canvas = document.getElementById("seasonal-canvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        let rafId = null;
+        let flakes = [];
+        let cachedTheme = null;
+        let cachedInk = "#f4f4f0";
+
+        function getInitialPref() {
+          try {
+            const saved = localStorage.getItem("seasonal_fx");
+            if (saved === "on" || saved === "off") return saved;
+          } catch (_err) {
+            // Ignore storage errors
+          }
+          if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            return "off";
+          }
+          return "on";
+        }
+
+        let fxState = getInitialPref();
+
+        function syncButton() {
+          const btn = document.getElementById("fx-toggle");
+          if (!btn) return;
+          const isOn = fxState === "on";
+          btn.textContent = isOn ? "[ FX: ON ]" : "[ FX: OFF ]";
+          btn.setAttribute("aria-pressed", isOn ? "true" : "false");
+        }
+
+        function resizeCanvas() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }
+
+        function createFlakes() {
+          const count = Math.min(56, Math.max(28, Math.floor(window.innerWidth / 28)));
+          flakes = Array.from({ length: count }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            w: 2,
+            h: Math.random() > 0.65 ? 4 : 2,
+            vy: 0.35 + Math.random() * 0.65,
+            vx: (Math.random() - 0.5) * 0.28,
+            alpha: 0.25 + Math.random() * 0.3
+          }));
+        }
+
+        function getInkColor() {
+          const theme = document.documentElement.getAttribute("data-theme") || "dark";
+          if (theme !== cachedTheme) {
+            const cs = getComputedStyle(document.documentElement);
+            cachedInk = cs.getPropertyValue("--text").trim() || (theme === "light" ? "#111111" : "#f4f4f0");
+            cachedTheme = theme;
+          }
+          return cachedInk;
+        }
+
+        function frame() {
+          if (fxState !== "on") return;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const ink = getInkColor();
+          ctx.fillStyle = ink;
+
+          for (let i = 0; i < flakes.length; i++) {
+            const f = flakes[i];
+            f.y += f.vy;
+            f.x += f.vx;
+            if (f.y > canvas.height + 6) {
+              f.y = -6;
+              f.x = Math.random() * canvas.width;
+            }
+            if (f.x < -6) f.x = canvas.width + 4;
+            if (f.x > canvas.width + 6) f.x = -4;
+
+            ctx.globalAlpha = f.alpha;
+            ctx.fillRect(Math.round(f.x), Math.round(f.y), f.w, f.h);
+          }
+          ctx.globalAlpha = 1;
+          rafId = requestAnimationFrame(frame);
+        }
+
+        function startFx() {
+          canvas.hidden = false;
+          resizeCanvas();
+          if (flakes.length === 0) createFlakes();
+          if (rafId !== null) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(frame);
+        }
+
+        function stopFx() {
+          if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.hidden = true;
+        }
+
+        window.addEventListener("resize", () => {
+          if (fxState !== "on") return;
+          resizeCanvas();
+          createFlakes();
+        });
+
+        document.addEventListener("click", (e) => {
+          const btn = e.target.closest("#fx-toggle");
+          if (!btn) return;
+          fxState = fxState === "on" ? "off" : "on";
+          try {
+            localStorage.setItem("seasonal_fx", fxState);
+          } catch (_err) {
+            // Ignore storage errors
+          }
+          syncButton();
+          if (fxState === "on") {
+            startFx();
+          } else {
+            stopFx();
+          }
+        });
+
+        syncButton();
+        if (fxState === "on") {
+          startFx();
+        } else {
+          stopFx();
+        }
+      }
+
       function init() {
         document.getElementById("footer-year").textContent = String(new Date().getFullYear());
+        const updatedEl = document.getElementById("footer-updated");
+        if (updatedEl && PROFILE_DATA.lastUpdated) {
+          updatedEl.textContent = PROFILE_DATA.lastUpdated.toUpperCase();
+        }
         initThemeToggle();
+        initSeasonalFx();
         initAvatar();
         renderAbout();
         renderChapters();

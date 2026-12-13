@@ -113,7 +113,7 @@
             <span>NOW PLAYING</span>
             <span id="spotify-status">LAST PLAYED</span>
           </div>
-          <a id="spotify-now-link" class="spotify-now" href="#" target="_blank" rel="noopener noreferrer">
+          <div id="spotify-now-link" class="spotify-now" role="button" tabindex="0" aria-label="Play current track inline">
             <div class="spotify-track-meta">
               <span class="spotify-track-title" id="spotify-title"></span>
               <span class="spotify-track-artist" id="spotify-artist"></span>
@@ -124,9 +124,10 @@
                 <span class="eq-bar"></span>
                 <span class="eq-bar"></span>
               </span>
-              <span aria-hidden="true">&#8599;</span>
+              <span class="play-glyph" aria-hidden="true">&#9654;</span>
             </div>
-          </a>
+          </div>
+          <div id="inline-spotify-player" hidden></div>
           <div class="rotation-header">
             <span>5 IN ROTATION</span>
             <span>SPOTIFY</span>
@@ -355,6 +356,8 @@
 
         // Spotify fallback + rotation
         renderSpotifyTrack(PROFILE_DATA.spotify.fallbackTrack, false);
+        bindInteractiveTrack(document.getElementById("spotify-now-link"), () => currentSpotifyTrack);
+
         const rotList = document.getElementById("rotation-list");
         rotList.innerHTML = "";
         PROFILE_DATA.spotify.recommendations.forEach((track, i) => {
@@ -362,14 +365,16 @@
           li.className = "rotation-item";
           const idx = String(i + 1).padStart(2, "0");
           li.innerHTML = `
-            <a class="rotation-link" href="${escapeAttr(track.url)}" target="_blank" rel="noopener noreferrer">
+            <div class="rotation-link" role="button" tabindex="0" aria-label="Play ${escapeAttr(track.title)} by ${escapeAttr(track.artist)} inline">
               <span class="rotation-info">
                 <span class="rotation-index">${idx}</span>
                 <span class="rotation-text"><span class="rotation-title">${escapeHtml(track.title)}</span> — ${escapeHtml(track.artist)}</span>
               </span>
               <span class="tag">${escapeHtml(track.tag)}</span>
-            </a>
+            </div>
           `;
+          const rowEl = li.querySelector(".rotation-link");
+          bindInteractiveTrack(rowEl, () => track);
           rotList.appendChild(li);
         });
 
@@ -392,17 +397,163 @@
         });
       }
 
+      const SPOTIFY_ID_RE = /^[a-zA-Z0-9]{22}$/;
+      const trackIdCache = new Map();
+      let currentSpotifyTrack = null;
+      let playbackRequestToken = 0;
+
+      function extractSpotifyTrackId(track) {
+        if (!track) return null;
+        if (typeof track.id === "string" && SPOTIFY_ID_RE.test(track.id.trim())) {
+          return track.id.trim();
+        }
+        if (typeof track.url === "string") {
+          const match = track.url.match(/track\/([a-zA-Z0-9]{22})/);
+          if (match && SPOTIFY_ID_RE.test(match[1])) {
+            return match[1];
+          }
+        }
+        return null;
+      }
+
+      function setActiveTrackRow(activeEl) {
+        document.querySelectorAll(".spotify-now, .rotation-link").forEach((el) => {
+          el.classList.toggle("is-playing", el === activeEl);
+        });
+      }
+
+      function closeInlinePlayer() {
+        playbackRequestToken++;
+        const playerEl = document.getElementById("inline-spotify-player");
+        if (playerEl) {
+          playerEl.textContent = "";
+          playerEl.hidden = true;
+        }
+        setActiveTrackRow(null);
+      }
+
+      function renderInlinePlayerHeader(playerEl, labelText) {
+        const bar = document.createElement("div");
+        bar.className = "inline-player-bar";
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "inline-player-title";
+        titleSpan.textContent = labelText;
+
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.className = "inline-player-close";
+        closeBtn.setAttribute("aria-label", "Close inline Spotify player");
+        closeBtn.textContent = "[ × ]";
+        closeBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          closeInlinePlayer();
+        });
+
+        bar.appendChild(titleSpan);
+        bar.appendChild(closeBtn);
+        playerEl.appendChild(bar);
+      }
+
+      async function playTrackInline(track, activeEl) {
+        if (!track) return;
+        const { title = "", artist = "", url = "", id = "" } = track;
+        const playerEl = document.getElementById("inline-spotify-player");
+        if (!playerEl) return;
+
+        const requestId = ++playbackRequestToken;
+        const displayTitle = (title || "TRACK").toUpperCase();
+        setActiveTrackRow(activeEl || null);
+
+        let trackId = extractSpotifyTrackId({ id, url });
+        const cacheKey = `${title}::${artist}`.toLowerCase();
+
+        if (!trackId && trackIdCache.has(cacheKey)) {
+          trackId = trackIdCache.get(cacheKey);
+        }
+
+        if (!trackId) {
+          const workerUrl = (PROFILE_DATA.spotify.workerUrl || "").trim().replace(/\/$/, "");
+          playerEl.textContent = "";
+          renderInlinePlayerHeader(playerEl, `LOADING // ${displayTitle}`);
+          playerEl.hidden = false;
+
+          if (workerUrl) {
+            try {
+              const query = encodeURIComponent(`${title} ${artist}`.trim());
+              const res = await fetch(`${workerUrl}/track-id?q=${query}`);
+              if (res.ok) {
+                const data = await res.json();
+                const candidate = data && typeof data.id === "string" ? data.id.trim() : "";
+                if (SPOTIFY_ID_RE.test(candidate)) {
+                  trackId = candidate;
+                  trackIdCache.set(cacheKey, trackId);
+                }
+              }
+            } catch (_err) {
+              // Handled below if trackId remains null
+            }
+          }
+        }
+
+        if (requestId !== playbackRequestToken) return;
+
+        playerEl.textContent = "";
+        if (!trackId) {
+          renderInlinePlayerHeader(playerEl, `UNAVAILABLE // ${displayTitle}`);
+          playerEl.hidden = false;
+          return;
+        }
+
+        renderInlinePlayerHeader(playerEl, `PREVIEW // ${displayTitle}`);
+
+        const iframe = document.createElement("iframe");
+        iframe.src = `https://open.spotify.com/embed/track/${trackId}?utm_source=generator&theme=0`;
+        iframe.width = "100%";
+        iframe.height = "80";
+        iframe.setAttribute("frameborder", "0");
+        iframe.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+        iframe.loading = "lazy";
+        iframe.title = `Spotify preview: ${title || "Track"}`;
+
+        playerEl.appendChild(iframe);
+        playerEl.hidden = false;
+      }
+
+      function bindInteractiveTrack(el, getTrack) {
+        if (!el || el.dataset.inlineBound === "true") return;
+        el.dataset.inlineBound = "true";
+
+        const activate = (e) => {
+          e.preventDefault();
+          const track = getTrack();
+          if (track) playTrackInline(track, el);
+        };
+
+        el.addEventListener("click", activate);
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+            activate(e);
+          }
+        });
+      }
+
       function renderSpotifyTrack(track, isLive) {
         const statusEl = document.getElementById("spotify-status");
-        const linkEl = document.getElementById("spotify-now-link");
         const titleEl = document.getElementById("spotify-title");
         const artistEl = document.getElementById("spotify-artist");
         const eqEl = document.getElementById("spotify-eq");
 
+        currentSpotifyTrack = {
+          title: track.title || "Unknown Track",
+          artist: track.artist || "Unknown Artist",
+          url: track.url || "",
+          id: track.id || ""
+        };
+
         statusEl.textContent = isLive ? "LIVE // PLAYING" : "LAST PLAYED";
-        linkEl.href = track.url || "#";
-        titleEl.textContent = track.title || "Unknown Track";
-        artistEl.textContent = track.artist || "Unknown Artist";
+        titleEl.textContent = currentSpotifyTrack.title;
+        artistEl.textContent = currentSpotifyTrack.artist;
         eqEl.classList.toggle("is-live", Boolean(isLive));
       }
 
@@ -418,7 +569,8 @@
               {
                 title: data.title,
                 artist: data.artist || "",
-                url: data.url || PROFILE_DATA.spotify.fallbackTrack.url
+                url: data.url || PROFILE_DATA.spotify.fallbackTrack.url,
+                id: data.id || ""
               },
               Boolean(data.isPlaying)
             );

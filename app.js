@@ -1,0 +1,1333 @@
+    (function () {
+"use strict";
+
+const VALID_ROUTES = ["about", "chapters", "lab", "hobbies", "visitors", "cv"];
+let cvUnlocked = false;
+let selectedChapterIdx = PROFILE_DATA.chapters.length - 1;
+let globeInitialized = false;
+
+/* =======================================================
+   1. ROUTING (#/about, #/chapters, #/lab, #/hobbies, #/visitors, #/cv)
+   ======================================================= */
+function getRouteFromHash() {
+  const raw = (window.location.hash || "").replace(/^#\/?/, "").toLowerCase().trim();
+  return VALID_ROUTES.includes(raw) ? raw : "about";
+}
+
+function unlockCvTab() {
+  if (cvUnlocked) return;
+  cvUnlocked = true;
+  const cvTab = document.getElementById("nav-cv");
+  const visitorsTab = document.getElementById("nav-visitors");
+  if (cvTab) cvTab.classList.remove("hidden");
+  if (visitorsTab) visitorsTab.classList.remove("is-last-visible");
+}
+
+function renderRoute() {
+  const route = getRouteFromHash();
+  if (route === "cv") {
+    unlockCvTab();
+  }
+
+  document.querySelectorAll("[data-view]").forEach((el) => {
+    el.classList.toggle("hidden", el.dataset.view !== route);
+  });
+
+  document.querySelectorAll(".nav-tab").forEach((tab) => {
+    const isActive = tab.dataset.route === route;
+    tab.classList.toggle("active", isActive);
+    if (isActive) {
+      tab.setAttribute("aria-current", "page");
+    } else {
+      tab.removeAttribute("aria-current");
+    }
+  });
+
+  if (route === "visitors" && !globeInitialized) {
+    initGlobe();
+    globeInitialized = true;
+  }
+}
+
+window.addEventListener("hashchange", renderRoute);
+
+/* =======================================================
+   2. ABOUT VIEW
+   ======================================================= */
+function initAvatar() {
+  const img = document.getElementById("hero-avatar");
+  const fallback = document.getElementById("avatar-fallback");
+  if (!img || !fallback) return;
+
+  function showFallback() {
+    img.style.display = "none";
+    fallback.style.display = "block";
+  }
+
+  img.addEventListener("error", showFallback);
+  img.addEventListener("load", () => {
+    img.style.display = "block";
+    fallback.style.display = "none";
+  });
+  if (img.complete && img.naturalWidth === 0) {
+    showFallback();
+  }
+}
+
+function renderAbout() {
+  document.getElementById("brand-name").textContent = PROFILE_DATA.name;
+  document.getElementById("hero-badge").textContent = PROFILE_DATA.badge;
+  document.getElementById("hero-headline").textContent = PROFILE_DATA.headline;
+  document.getElementById("hero-bio").textContent = PROFILE_DATA.bio;
+
+  // NOW // header + list with 1-bit icons
+  const nowTitleEl = document.getElementById("now-heading");
+  if (nowTitleEl) {
+    nowTitleEl.innerHTML = `${ICONS.pulse}<span>NOW //</span>`;
+  }
+
+  const nowIconMap = {
+    FROM: ICONS.pin,
+    WORK: ICONS.briefcase,
+    BUILDING: ICONS.code
+  };
+
+  const nowList = document.getElementById("now-list");
+  nowList.innerHTML = "";
+  Object.entries(PROFILE_DATA.now).forEach(([key, val]) => {
+    const li = document.createElement("li");
+    li.className = "now-row";
+    const rowIcon = nowIconMap[key] || "";
+    li.innerHTML = `<span class="now-key">${rowIcon}<span>${escapeHtml(key)}</span></span><span class="now-val">${escapeHtml(val)}</span>`;
+    nowList.appendChild(li);
+  });
+
+  // Spotify fallback + icons + rotation
+  const nowHeading = document.getElementById("now-playing-heading");
+  if (nowHeading) {
+    nowHeading.innerHTML = `${ICONS.spotify}<span>NOW PLAYING</span>`;
+  }
+  const playIconEl = document.getElementById("spotify-play-icon");
+  if (playIconEl) {
+    playIconEl.innerHTML = ICONS.play;
+  }
+
+  renderSpotifyTrack(PROFILE_DATA.spotify.fallbackTrack, false);
+  bindInteractiveTrack(document.getElementById("spotify-now-link"), () => currentSpotifyTrack);
+
+  const rotList = document.getElementById("rotation-list");
+  rotList.innerHTML = "";
+  PROFILE_DATA.spotify.recommendations.forEach((track, i) => {
+    const li = document.createElement("li");
+    li.className = "rotation-item";
+    const idx = String(i + 1).padStart(2, "0");
+    li.innerHTML = `
+      <div class="rotation-link" role="button" tabindex="0" aria-label="Play ${escapeAttr(track.title)} by ${escapeAttr(track.artist)} inline">
+        <span class="rotation-info">
+          <span class="rotation-index">${idx}</span>
+          <span class="rotation-play" aria-hidden="true">${ICONS.play}</span>
+          <span class="rotation-text"><span class="rotation-title">${escapeHtml(track.title)}</span> — ${escapeHtml(track.artist)}</span>
+        </span>
+        <span class="tag">${escapeHtml(track.tag)}</span>
+      </div>
+    `;
+    const rowEl = li.querySelector(".rotation-link");
+    bindInteractiveTrack(rowEl, () => track);
+    rotList.appendChild(li);
+  });
+
+  // Links & Dossier
+  const linksGrid = document.getElementById("links-grid");
+  linksGrid.innerHTML = "";
+  PROFILE_DATA.links.forEach((item) => {
+    const safeUrl = sanitizeHref(item.href, Boolean(item.external));
+    if (!safeUrl) return;
+    const a = document.createElement("a");
+    a.className = "btn";
+    a.href = safeUrl;
+    const iconSvg = item.icon && ICONS[item.icon] ? ICONS[item.icon] : "";
+    const extArrow = item.external ? ICONS.arrowUpRight : "";
+    a.innerHTML = `${iconSvg}<span>${escapeHtml(item.label)}</span>${extArrow}`;
+    if (item.external) {
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+    }
+    if (safeUrl === "#cv" || safeUrl === "#/cv") {
+      a.href = "#/cv";
+      a.addEventListener("click", unlockCvTab);
+    }
+    linksGrid.appendChild(a);
+  });
+}
+
+const SPOTIFY_ID_RE = /^[a-zA-Z0-9]{22}$/;
+const trackIdCache = new Map();
+let currentSpotifyTrack = null;
+let playbackRequestToken = 0;
+
+function extractSpotifyTrackId(track) {
+  if (!track) return null;
+  if (typeof track.id === "string" && SPOTIFY_ID_RE.test(track.id.trim())) {
+    return track.id.trim();
+  }
+  if (typeof track.url === "string") {
+    const match = track.url.match(/track\/([a-zA-Z0-9]{22})/);
+    if (match && SPOTIFY_ID_RE.test(match[1])) {
+      return match[1];
+    }
+  }
+  return null;
+}
+
+function setActiveTrackRow(activeEl) {
+  document.querySelectorAll(".spotify-now, .rotation-link").forEach((el) => {
+    el.classList.toggle("is-playing", el === activeEl);
+  });
+}
+
+function closeInlinePlayer() {
+  playbackRequestToken++;
+  const playerEl = document.getElementById("inline-spotify-player");
+  if (playerEl) {
+    playerEl.textContent = "";
+    playerEl.hidden = true;
+  }
+  setActiveTrackRow(null);
+}
+
+function renderInlinePlayerHeader(playerEl, labelText) {
+  const bar = document.createElement("div");
+  bar.className = "inline-player-bar";
+
+  const titleSpan = document.createElement("span");
+  titleSpan.className = "inline-player-title";
+  titleSpan.textContent = labelText;
+
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "inline-player-close";
+  closeBtn.setAttribute("aria-label", "Close inline Spotify player");
+  closeBtn.innerHTML = ICONS.close;
+  closeBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    closeInlinePlayer();
+  });
+
+  bar.appendChild(titleSpan);
+  bar.appendChild(closeBtn);
+  playerEl.appendChild(bar);
+}
+
+async function playTrackInline(track, activeEl) {
+  if (!track) return;
+  const { title = "", artist = "", url = "", id = "" } = track;
+  const playerEl = document.getElementById("inline-spotify-player");
+  if (!playerEl) return;
+
+  const requestId = ++playbackRequestToken;
+  const displayTitle = (title || "TRACK").toUpperCase();
+  setActiveTrackRow(activeEl || null);
+
+  let trackId = extractSpotifyTrackId({ id, url });
+  const cacheKey = `${title}::${artist}`.toLowerCase();
+
+  if (!trackId && trackIdCache.has(cacheKey)) {
+    trackId = trackIdCache.get(cacheKey);
+  }
+
+  if (!trackId) {
+    const workerUrl = (PROFILE_DATA.spotify.workerUrl || "").trim().replace(/\/$/, "");
+    playerEl.textContent = "";
+    renderInlinePlayerHeader(playerEl, `LOADING // ${displayTitle}`);
+    playerEl.hidden = false;
+
+    if (workerUrl) {
+      try {
+        const query = encodeURIComponent(`${title} ${artist}`.trim());
+        const res = await fetch(`${workerUrl}/track-id?q=${query}`);
+        if (res.ok) {
+          const data = await res.json();
+          const candidate = data && typeof data.id === "string" ? data.id.trim() : "";
+          if (SPOTIFY_ID_RE.test(candidate)) {
+            trackId = candidate;
+            trackIdCache.set(cacheKey, trackId);
+          }
+        }
+      } catch (_err) {
+        // Handled below if trackId remains null
+      }
+    }
+  }
+
+  if (requestId !== playbackRequestToken) return;
+
+  playerEl.textContent = "";
+  if (!trackId) {
+    renderInlinePlayerHeader(playerEl, `UNAVAILABLE // ${displayTitle}`);
+    playerEl.hidden = false;
+    return;
+  }
+
+  renderInlinePlayerHeader(playerEl, `PREVIEW // ${displayTitle}`);
+
+  const iframe = document.createElement("iframe");
+  iframe.src = `https://open.spotify.com/embed/track/${trackId}?utm_source=generator&theme=0`;
+  iframe.width = "100%";
+  iframe.height = "80";
+  iframe.setAttribute("frameborder", "0");
+  iframe.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+  iframe.loading = "lazy";
+  iframe.title = `Spotify preview: ${title || "Track"}`;
+
+  playerEl.appendChild(iframe);
+  playerEl.hidden = false;
+}
+
+function bindInteractiveTrack(el, getTrack) {
+  if (!el || el.dataset.inlineBound === "true") return;
+  el.dataset.inlineBound = "true";
+
+  const activate = (e) => {
+    e.preventDefault();
+    const track = getTrack();
+    if (track) playTrackInline(track, el);
+  };
+
+  el.addEventListener("click", activate);
+  el.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+      activate(e);
+    }
+  });
+}
+
+function renderSpotifyTrack(track, isLive) {
+  const statusEl = document.getElementById("spotify-status");
+  const titleEl = document.getElementById("spotify-title");
+  const artistEl = document.getElementById("spotify-artist");
+  const eqEl = document.getElementById("spotify-eq");
+
+  currentSpotifyTrack = {
+    title: track.title || "Unknown Track",
+    artist: track.artist || "Unknown Artist",
+    url: track.url || "",
+    id: track.id || ""
+  };
+
+  statusEl.textContent = isLive ? "LIVE // PLAYING" : "LAST PLAYED";
+  titleEl.textContent = currentSpotifyTrack.title;
+  artistEl.textContent = currentSpotifyTrack.artist;
+  eqEl.classList.toggle("is-live", Boolean(isLive));
+}
+
+async function fetchSpotifyNowPlaying() {
+  const workerUrl = (PROFILE_DATA.spotify.workerUrl || "").trim();
+  if (!workerUrl) return;
+  try {
+    const res = await fetch(workerUrl);
+    if (!res.ok) throw new Error("Spotify worker error");
+    const data = await res.json();
+    if (data && data.title) {
+      renderSpotifyTrack(
+        {
+          title: data.title,
+          artist: data.artist || "",
+          url: data.url || PROFILE_DATA.spotify.fallbackTrack.url,
+          id: data.id || ""
+        },
+        Boolean(data.isPlaying)
+      );
+    }
+  } catch (_err) {
+    // Graceful fallback already rendered
+  }
+}
+
+function wmoCodeToText(code) {
+  if (code === 0) return "CLEAR SKY";
+  if (code <= 3) return "PARTLY CLOUDY";
+  if (code === 45 || code === 48) return "HAZE / FOG";
+  if (code >= 51 && code <= 67) return "RAIN";
+  if (code >= 71 && code <= 77) return "SNOW";
+  if (code >= 80 && code <= 82) return "SHOWERS";
+  if (code >= 95) return "THUNDERSTORM";
+  return "FAIR";
+}
+
+async function fetchWeather() {
+  const { city, lat, lon } = PROFILE_DATA.weather;
+  const badge = document.getElementById("weather-badge");
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("Weather request failed");
+    const data = await res.json();
+    const cw = data && data.current_weather;
+    if (!cw) throw new Error("Missing current_weather");
+    const temp = Math.round(cw.temperature);
+    const cond = wmoCodeToText(cw.weathercode);
+    if (badge) {
+      badge.textContent = `${city.toUpperCase()}: ${temp}°C // ${cond}`;
+    }
+  } catch (_err) {
+    if (badge) {
+      badge.textContent = `${city.toUpperCase()}: LIVE N/A`;
+    }
+  }
+}
+
+/* =======================================================
+   3. CHAPTERS VIEW (Horizontal Timeline + Detail Cards)
+   ======================================================= */
+function parseDateFraction(token) {
+  const clean = token.trim();
+  if (/present/i.test(clean)) return 2026.95;
+  const months = {
+    jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+    jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
+  };
+  const mMatch = clean.match(/^([A-Za-z]{3})\s+(\d{4})$/);
+  if (mMatch) {
+    const mo = months[mMatch[1].toLowerCase()] ?? 0;
+    return parseInt(mMatch[2], 10) + mo / 12;
+  }
+  const yMatch = clean.match(/(\d{4})/);
+  if (yMatch) return parseInt(yMatch[1], 10);
+  return 2020;
+}
+
+function parsePeriodRange(period) {
+  const parts = period.split(/[–-]/);
+  const start = parseDateFraction(parts[0] || "2016");
+  let end = parseDateFraction(parts[1] || "2026");
+  if (parts[1] && /^\s*\d{4}\s*$/.test(parts[1])) {
+    end += 0.5;
+  }
+  return { start, end };
+}
+
+function renderChapters() {
+  const rowsEl = document.getElementById("timeline-rows");
+  const logEl = document.getElementById("chapters-log");
+  const upCloseTitle = document.getElementById("up-close-title");
+  const upCloseMeta = document.getElementById("up-close-meta");
+  const upCloseSummary = document.getElementById("up-close-summary");
+
+  if (rowsEl) rowsEl.innerHTML = "";
+  if (logEl) logEl.innerHTML = "";
+
+  const MIN_YEAR = 2016;
+  const MAX_YEAR = 2027;
+  const SPAN = MAX_YEAR - MIN_YEAR;
+
+  // 1. ABOUT tab interactive horizontal timeline (oldest -> newest)
+  PROFILE_DATA.chapters.forEach((ch, idx) => {
+    const { start, end } = parsePeriodRange(ch.period);
+    const leftPct = Math.max(0, ((start - MIN_YEAR) / SPAN) * 100);
+    const widthPct = Math.max(6, Math.min(100 - leftPct, ((end - start) / SPAN) * 100));
+
+    if (rowsEl) {
+      const row = document.createElement("div");
+      row.className = "timeline-row";
+      row.innerHTML = `
+        <div class="timeline-row-label">
+          <span>${String(idx + 1).padStart(2, "0")} // ${escapeHtml(ch.title)}</span>
+          <span>${escapeHtml(ch.period)}</span>
+        </div>
+        <div class="timeline-track">
+          <button
+            type="button"
+            class="timeline-bar ${idx === selectedChapterIdx ? "is-selected" : ""}"
+            data-chapter-bar="${idx}"
+            aria-label="Inspect ${escapeAttr(ch.title)} (${escapeAttr(ch.period)})"
+          ></button>
+        </div>
+      `;
+      const barEl = row.querySelector(".timeline-bar");
+      if (barEl) {
+        barEl.style.left = `${leftPct.toFixed(2)}%`;
+        barEl.style.width = `${widthPct.toFixed(2)}%`;
+      }
+      rowsEl.appendChild(row);
+    }
+  });
+
+  function updateUpClose(idx) {
+    const ch = PROFILE_DATA.chapters[idx];
+    if (!ch) return;
+    selectedChapterIdx = idx;
+    document.querySelectorAll("[data-chapter-bar]").forEach((el) => {
+      el.classList.toggle("is-selected", Number(el.dataset.chapterBar) === idx);
+    });
+    if (upCloseTitle) upCloseTitle.textContent = ch.title;
+    if (upCloseMeta) upCloseMeta.textContent = `${ch.period.toUpperCase()} // ${ch.org}`;
+    if (upCloseSummary) upCloseSummary.textContent = ch.summary;
+  }
+
+  updateUpClose(selectedChapterIdx);
+
+  if (rowsEl) {
+    rowsEl.addEventListener("click", (e) => {
+      const bar = e.target.closest("[data-chapter-bar]");
+      if (bar) updateUpClose(Number(bar.dataset.chapterBar));
+    });
+    rowsEl.addEventListener("pointerover", (e) => {
+      const bar = e.target.closest("[data-chapter-bar]");
+      if (bar) updateUpClose(Number(bar.dataset.chapterBar));
+    });
+    rowsEl.addEventListener("focusin", (e) => {
+      const bar = e.target.closest("[data-chapter-bar]");
+      if (bar) updateUpClose(Number(bar.dataset.chapterBar));
+    });
+  }
+
+  // 2. CHAPTERS tab detailed reverse-chronological log (newest first)
+  if (logEl) {
+    const newestFirst = [...PROFILE_DATA.chapters].reverse();
+    newestFirst.forEach((ch) => {
+      const article = document.createElement("article");
+      article.className = "chapter-entry";
+      const badgeText = ch.badge || ch.period;
+      const highlightsHtml = Array.isArray(ch.highlights) && ch.highlights.length > 0
+        ? `<ul class="chapter-highlights">${ch.highlights
+            .map((h) => `<li>${escapeHtml(h)}</li>`)
+            .join("")}</ul>`
+        : "";
+
+      article.innerHTML = `
+        <div class="chapter-entry-head">
+          <span class="chapter-badge">${escapeHtml(badgeText)}</span>
+          <h2 class="chapter-entry-title">${escapeHtml(ch.title)}</h2>
+        </div>
+        <div class="chapter-entry-meta">${escapeHtml(ch.period.toUpperCase())} // ${escapeHtml(ch.org)}</div>
+        <p class="chapter-entry-summary">${escapeHtml(ch.summary)}</p>
+        ${highlightsHtml}
+      `;
+      logEl.appendChild(article);
+    });
+  }
+
+  // 3. ABOUT directory index smooth scroll-to-top on click
+  document.querySelectorAll("[data-dir-route]").forEach((link) => {
+    link.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+}
+
+/* =======================================================
+   4. LAB VIEW (Expandable Workflow Proof Drawers)
+   ======================================================= */
+function renderLab() {
+  const list = document.getElementById("lab-list");
+  if (!list) return;
+  list.innerHTML = "";
+  PROFILE_DATA.lab.forEach((item, idx) => {
+    const article = document.createElement("article");
+    article.className = "lab-card";
+
+    article.innerHTML = `
+      <div class="lab-card-body">
+        <div class="lab-head">
+          <span class="lab-title">${String(idx + 1).padStart(2, "0")} // ${escapeHtml(item.title)}</span>
+          <span class="lab-subtitle">${escapeHtml(item.subtitle)}</span>
+        </div>
+        <button type="button" class="lab-proof-btn" aria-expanded="false">[ + ARCHITECTURE / OUTCOME ]</button>
+      </div>
+      <div class="lab-detail">
+        <div class="lab-proof-grid">
+          <div class="lab-proof-row">
+            <span class="lab-proof-key">PROBLEM</span>
+            <span class="lab-proof-val">${escapeHtml(item.problem || item.detail)}</span>
+          </div>
+          <div class="lab-proof-row">
+            <span class="lab-proof-key">STACK / PIPELINE</span>
+            <span class="lab-proof-val">${escapeHtml(item.stack || "")}</span>
+          </div>
+          <div class="lab-proof-row">
+            <span class="lab-proof-key">OUTCOME</span>
+            <span class="lab-proof-val">${escapeHtml(item.outcome || item.detail)}</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const trigger = article.querySelector(".lab-proof-btn");
+    trigger.addEventListener("click", () => {
+      const nowOpen = article.classList.toggle("is-open");
+      trigger.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+      trigger.textContent = nowOpen ? "[ - ARCHITECTURE / OUTCOME ]" : "[ + ARCHITECTURE / OUTCOME ]";
+    });
+
+    list.appendChild(article);
+  });
+}
+
+/* =======================================================
+   5. HOBBIES VIEW
+   ======================================================= */
+function renderHobbies() {
+  const grid = document.getElementById("hobbies-grid");
+  if (!grid) return;
+  grid.innerHTML = "";
+
+  const items = Array.isArray(PROFILE_DATA.hobbies) ? PROFILE_DATA.hobbies : [];
+  items.forEach((cat) => {
+    const card = document.createElement("article");
+    card.className = "card hobby-pill-card";
+    const iconSvg = cat.icon && ICONS[cat.icon] ? ICONS[cat.icon] : "";
+    card.innerHTML = `${iconSvg}<span class="hobby-pill-title">${escapeHtml(cat.title)}</span>`;
+    grid.appendChild(card);
+  });
+}
+
+/* =======================================================
+   6. VISITORS VIEW (Full 1-bit Telemetry Dashboard + Globe)
+   ======================================================= */
+let visitorTelemetry =
+  (PROFILE_DATA.visitors && PROFILE_DATA.visitors.fallbackData) || {
+    totalVisits: 2,
+    todayVisits: 2,
+    countryCount: 2,
+    cityCount: 2,
+    latestVisit: { city: "Dubai", country: "United Arab Emirates", ts: Date.now() },
+    cities: [
+      { city: "Dubai", country: "United Arab Emirates", code: "AE", lat: 25.2, lon: 55.27, count: 1 },
+      { city: "Kochi", country: "India", code: "IN", lat: 9.93, lon: 76.27, count: 1 }
+    ],
+    recent: [
+      { city: "Dubai", country: "United Arab Emirates", ts: Date.now() },
+      { city: "Kochi", country: "India", ts: Date.now() - 600000 }
+    ],
+    topCountries: [
+      { name: "United Arab Emirates", count: 1 },
+      { name: "India", count: 1 }
+    ]
+  };
+
+let globeFocusCallback = null;
+
+function formatRelativeTime(ts) {
+  const num = Number(ts);
+  if (!Number.isFinite(num)) return "just now";
+  const diffSec = Math.max(0, Math.floor((Date.now() - num) / 1000));
+  if (diffSec < 60) return "just now";
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  const diffDay = Math.floor(diffHr / 24);
+  return `${diffDay}d ago`;
+}
+
+function formatLocalHHMM(ts) {
+  const d = new Date(Number(ts));
+  if (Number.isNaN(d.getTime())) return "--:--";
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  return `${hh}:${mm}`;
+}
+
+function renderVisitorDashboard() {
+  const t = visitorTelemetry;
+  const total = Number(t.totalVisits) || 0;
+  const today = Number(t.todayVisits) || 0;
+  const countries = Number(t.countryCount) || 0;
+  const citiesCount = Number(t.cityCount) || (Array.isArray(t.cities) ? t.cities.length : 0);
+
+  const totalEl = document.getElementById("stat-total-visits");
+  const todayEl = document.getElementById("stat-today-visits");
+  const countriesEl = document.getElementById("stat-country-count");
+  const citiesEl = document.getElementById("stat-city-count");
+  const latestPlaceEl = document.getElementById("stat-latest-place");
+  const latestMetaEl = document.getElementById("stat-latest-meta");
+
+  if (totalEl) totalEl.textContent = total.toLocaleString();
+  if (todayEl) todayEl.textContent = today.toLocaleString();
+  if (countriesEl) countriesEl.textContent = countries.toLocaleString();
+  if (citiesEl) citiesEl.textContent = citiesCount.toLocaleString();
+
+  const latest = t.latestVisit || (Array.isArray(t.recent) && t.recent[0]) || null;
+  if (latestPlaceEl) {
+    latestPlaceEl.textContent = latest
+      ? `${latest.city || "Unknown"}, ${latest.country || ""}`.replace(/,\s*$/, "")
+      : "—";
+  }
+  if (latestMetaEl) {
+    latestMetaEl.textContent = latest
+      ? `${formatRelativeTime(latest.ts)} · visit #${total.toLocaleString()}`
+      : "waiting for arrival...";
+  }
+
+  // Recent visits (up to 8)
+  const recentList = document.getElementById("recent-visits-list");
+  const recentCountEl = document.getElementById("recent-visits-count");
+  const recentItems = Array.isArray(t.recent) ? t.recent.slice(0, 8) : [];
+  if (recentCountEl) {
+    recentCountEl.textContent = `[${String(recentItems.length).padStart(2, "0")}]`;
+  }
+  if (recentList) {
+    recentList.innerHTML = "";
+    if (recentItems.length === 0) {
+      const li = document.createElement("li");
+      li.className = "recent-visit-row";
+      li.textContent = "No visits logged yet.";
+      recentList.appendChild(li);
+    } else {
+      recentItems.forEach((item) => {
+        const li = document.createElement("li");
+        li.className = "recent-visit-row";
+        const place = `${item.city || "Unknown"}${item.country ? ", " + item.country : ""}`;
+        li.innerHTML = `<span class="recent-visit-time">${escapeHtml(formatLocalHHMM(item.ts))}</span><span class="recent-visit-place">${escapeHtml(place)}</span>`;
+        recentList.appendChild(li);
+      });
+    }
+  }
+
+  // Top countries
+  const countriesList = document.getElementById("top-countries-list");
+  const topCountriesCountEl = document.getElementById("top-countries-count");
+  const topCountries = Array.isArray(t.topCountries) ? t.topCountries.slice(0, 8) : [];
+  if (topCountriesCountEl) {
+    topCountriesCountEl.textContent = `[${String(topCountries.length).padStart(2, "0")}]`;
+  }
+  if (countriesList) {
+    countriesList.innerHTML = "";
+    const maxCount = topCountries.reduce((m, c) => Math.max(m, Number(c.count) || 0), 1);
+    if (topCountries.length === 0) {
+      const li = document.createElement("li");
+      li.className = "top-country-row";
+      li.textContent = "No country data yet.";
+      countriesList.appendChild(li);
+    } else {
+      topCountries.forEach((c) => {
+        const count = Number(c.count) || 0;
+        const pct = Math.max(8, Math.round((count / maxCount) * 100));
+        const li = document.createElement("li");
+        li.className = "top-country-row";
+        li.innerHTML = `
+          <div class="top-country-head">
+            <span class="top-country-name">${escapeHtml(c.name || "Unknown")}</span>
+            <span class="top-country-count">${escapeHtml(count.toLocaleString())}</span>
+          </div>
+          <div class="top-country-track"><span class="top-country-bar"></span></div>
+        `;
+        const barSpan = li.querySelector(".top-country-bar");
+        if (barSpan) barSpan.style.width = `${pct}%`;
+        countriesList.appendChild(li);
+      });
+    }
+  }
+}
+
+async function loadVisitorCities() {
+  renderVisitorDashboard();
+  const endpoint =
+    (PROFILE_DATA.visitors && PROFILE_DATA.visitors.endpoint) ||
+    "https://spotify-1bit.ananthakr1620.workers.dev/visit";
+
+  let alreadyLogged = false;
+  try {
+    alreadyLogged = sessionStorage.getItem("visit_logged") === "1";
+  } catch (_err) {
+    alreadyLogged = false;
+  }
+
+  try {
+    const method = alreadyLogged ? "GET" : "POST";
+    const res = await fetch(endpoint, { method });
+    if (!res.ok) throw new Error("Visit endpoint failed");
+    if (!alreadyLogged) {
+      try {
+        sessionStorage.setItem("visit_logged", "1");
+      } catch (_err) {
+        // Ignore storage errors
+      }
+    }
+    const data = await res.json();
+    if (data && Array.isArray(data.cities)) {
+      const validCities = data.cities
+        .filter(
+          (item) =>
+            item &&
+            typeof item.city === "string" &&
+            item.city.trim().length > 0 &&
+            Number.isFinite(Number(item.lat)) &&
+            Number.isFinite(Number(item.lon))
+        )
+        .map((item) => ({
+          city: item.city.trim().slice(0, 40),
+          country: typeof item.country === "string" ? item.country.trim().slice(0, 48) : "",
+          code: typeof item.code === "string" ? item.code.trim().slice(0, 4) : "",
+          lat: Number(item.lat),
+          lon: Number(item.lon),
+          count: Math.max(1, Number(item.count) || 1)
+        }));
+
+      visitorTelemetry = {
+        totalVisits: Number(data.totalVisits) || validCities.length,
+        todayVisits: Number(data.todayVisits) || 0,
+        countryCount: Number(data.countryCount) || 0,
+        cityCount: Number(data.cityCount) || validCities.length,
+        latestVisit: data.latestVisit || null,
+        cities: validCities.length > 0 ? validCities : visitorTelemetry.cities,
+        recent: Array.isArray(data.recent) ? data.recent : [],
+        topCountries: Array.isArray(data.topCountries) ? data.topCountries : []
+      };
+
+      renderVisitorDashboard();
+
+      const focusTarget = findLatestCityCoord(visitorTelemetry);
+      if (globeFocusCallback && focusTarget) {
+        globeFocusCallback(focusTarget.lat, focusTarget.lon);
+      }
+    }
+  } catch (_err) {
+    // Keep fallback telemetry gracefully
+  }
+}
+
+function findLatestCityCoord(telemetry) {
+  const cities = Array.isArray(telemetry.cities) ? telemetry.cities : [];
+  if (cities.length === 0) return null;
+  const lv = telemetry.latestVisit;
+  if (lv && lv.city) {
+    const lvCity = String(lv.city).trim().toLowerCase();
+    const match = cities.find((c) => c.city.toLowerCase() === lvCity);
+    if (match) return match;
+  }
+  return cities[0];
+}
+
+const FALLBACK_LAND_POINTS = [
+  [25.2, 55.3], [24.7, 46.7], [9.9, 76.3], [19.1, 72.9], [28.6, 77.2],
+  [51.5, -0.1], [48.9, 2.3], [52.5, 13.4], [40.7, -74.0], [34.0, -118.2],
+  [35.7, 139.7], [1.3, 103.8], [-33.9, 151.2], [-23.5, -46.6], [30.0, 31.2]
+];
+
+function initGlobe() {
+  const canvas = document.getElementById("globe-canvas");
+  const ctx = canvas.getContext("2d");
+
+  const W = canvas.width;
+  const H = canvas.height;
+  const CX = W / 2;
+  const CY = H / 2;
+  const R = 140;
+  const DEG2RAD = Math.PI / 180;
+
+  // Precompute trig for Natural Earth 110m bitmap land coordinates (~3,165 points)
+  const rawLand =
+    typeof WORLD_LAND_POINTS !== "undefined" && Array.isArray(WORLD_LAND_POINTS) && WORLD_LAND_POINTS.length > 0
+      ? WORLD_LAND_POINTS
+      : FALLBACK_LAND_POINTS;
+
+  const landPoints = rawLand.map(([lat, lon]) => {
+    const latRad = lat * DEG2RAD;
+    return {
+      cosLat: Math.cos(latRad),
+      sinLat: Math.sin(latRad),
+      lonRad: lon * DEG2RAD
+    };
+  });
+
+  // Precompute dotted graticule points (30 deg lat/lon intervals)
+  const graticuleDots = [];
+  for (let lat = -60; lat <= 60; lat += 30) {
+    const latRad = lat * DEG2RAD;
+    const cosLat = Math.cos(latRad);
+    const sinLat = Math.sin(latRad);
+    for (let lon = -180; lon < 180; lon += 4) {
+      graticuleDots.push({ cosLat, sinLat, lonRad: lon * DEG2RAD });
+    }
+  }
+  for (let lon = -180; lon < 180; lon += 30) {
+    const lonRad = lon * DEG2RAD;
+    for (let lat = -84; lat <= 84; lat += 4) {
+      const latRad = lat * DEG2RAD;
+      graticuleDots.push({ cosLat: Math.cos(latRad), sinLat: Math.sin(latRad), lonRad });
+    }
+  }
+
+  // Default initial rotation centered on Dubai / Indian Ocean (55°E, 20°N)
+  let rotLon = 55 * DEG2RAD;
+  let rotLat = 20 * DEG2RAD;
+  let targetLon = null;
+  let targetLat = null;
+  let isDragging = false;
+  let lastX = 0;
+  let lastY = 0;
+  let tick = 0;
+
+  globeFocusCallback = (lat, lon) => {
+    targetLon = lon * DEG2RAD;
+    targetLat = lat * DEG2RAD;
+  };
+
+  let cachedThemeKey = null;
+  let cachedSurface = "#141414";
+  let cachedText = "#f4f4f0";
+
+  function getThemeColors() {
+    const themeKey = document.documentElement.getAttribute("data-theme") || "dark";
+    if (themeKey !== cachedThemeKey) {
+      const cs = getComputedStyle(document.documentElement);
+      cachedSurface = cs.getPropertyValue("--surface").trim() || (themeKey === "light" ? "#ffffff" : "#141414");
+      cachedText = cs.getPropertyValue("--text").trim() || (themeKey === "light" ? "#111111" : "#f4f4f0");
+      cachedThemeKey = themeKey;
+    }
+    return { surfaceColor: cachedSurface, inkColor: cachedText };
+  }
+
+  function projectLatLon(latDeg, lonDeg, cosRotLat, sinRotLat) {
+    const latRad = latDeg * DEG2RAD;
+    const dLon = lonDeg * DEG2RAD - rotLon;
+    const cosLat = Math.cos(latRad);
+    const sinLat = Math.sin(latRad);
+    const cosDLon = Math.cos(dLon);
+    const z = sinRotLat * sinLat + cosRotLat * cosLat * cosDLon;
+    return {
+      x: CX + R * cosLat * Math.sin(dLon),
+      y: CY - R * (cosRotLat * sinLat - sinRotLat * cosLat * cosDLon),
+      z
+    };
+  }
+
+  function draw() {
+    tick++;
+    if (targetLon !== null && targetLat !== null) {
+      let dLon = targetLon - rotLon;
+      while (dLon > Math.PI) dLon -= Math.PI * 2;
+      while (dLon < -Math.PI) dLon += Math.PI * 2;
+      rotLon += dLon * 0.08;
+      rotLat += (targetLat - rotLat) * 0.08;
+      if (Math.abs(dLon) < 0.004 && Math.abs(targetLat - rotLat) < 0.004) {
+        targetLon = null;
+        targetLat = null;
+      }
+    } else if (!isDragging) {
+      rotLon += 0.0022;
+    }
+
+    const cosRotLat = Math.cos(rotLat);
+    const sinRotLat = Math.sin(rotLat);
+    const { surfaceColor, inkColor } = getThemeColors();
+
+    // Clear canvas using active theme surface token
+    ctx.fillStyle = surfaceColor;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle dotted latitude/longitude graticule (30° intervals, ~20% opacity)
+    ctx.fillStyle = inkColor;
+    ctx.globalAlpha = 0.2;
+    for (let i = 0; i < graticuleDots.length; i++) {
+      const g = graticuleDots[i];
+      const dLon = g.lonRad - rotLon;
+      const cosDLon = Math.cos(dLon);
+      const z = sinRotLat * g.sinLat + cosRotLat * g.cosLat * cosDLon;
+      if (z <= 0) continue;
+      const px = CX + R * g.cosLat * Math.sin(dLon);
+      const py = CY - R * (cosRotLat * g.sinLat - sinRotLat * g.cosLat * cosDLon);
+      ctx.fillRect(Math.round(px), Math.round(py), 1, 1);
+    }
+
+    // Sharp 1px outer globe circle
+    ctx.globalAlpha = 0.7;
+    ctx.strokeStyle = inkColor;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(CX, CY, R, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Dense 1-bit Natural Earth bitmap landmass (~80% opacity, 2x2 sharp squares)
+    ctx.globalAlpha = 0.8;
+    ctx.fillStyle = inkColor;
+    for (let i = 0; i < landPoints.length; i++) {
+      const pt = landPoints[i];
+      const dLon = pt.lonRad - rotLon;
+      const cosDLon = Math.cos(dLon);
+      const z = sinRotLat * pt.sinLat + cosRotLat * pt.cosLat * cosDLon;
+      if (z <= 0) continue;
+      const px = CX + R * pt.cosLat * Math.sin(dLon);
+      const py = CY - R * (cosRotLat * pt.sinLat - sinRotLat * pt.cosLat * cosDLon);
+      ctx.fillRect(Math.round(px) - 1, Math.round(py) - 1, 2, 2);
+    }
+
+    // Visitor city squares & latestVisit target reticle at full contrast
+    ctx.globalAlpha = 1;
+    const cities = Array.isArray(visitorTelemetry.cities) ? visitorTelemetry.cities : [];
+    const latestCoord = findLatestCityCoord(visitorTelemetry);
+
+    cities.forEach((entry) => {
+      const p = projectLatLon(entry.lat, entry.lon, cosRotLat, sinRotLat);
+      if (p.z <= 0.04) return;
+
+      const px = Math.round(p.x);
+      const py = Math.round(p.y);
+      const count = Math.max(1, Number(entry.count) || 1);
+      const isLatest = latestCoord && entry.city === latestCoord.city && entry.lat === latestCoord.lat;
+
+      if (isLatest) {
+        // Double-square target reticle ("you, roughly") with crisp cutout halo
+        const outer = Math.floor(tick / 20) % 2 === 0 ? 12 : 14;
+        const halfOuter = Math.floor(outer / 2);
+        ctx.fillStyle = surfaceColor;
+        ctx.fillRect(px - halfOuter - 1, py - halfOuter - 1, outer + 2, outer + 2);
+        ctx.strokeStyle = inkColor;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(px - halfOuter, py - halfOuter, outer, outer);
+        ctx.fillStyle = inkColor;
+        ctx.fillRect(px - 2, py - 2, 4, 4);
+      } else {
+        // High-contrast 4x4 to 7x7 px square scaled by visit count with 1px cutout border
+        const size = Math.min(7, Math.max(4, 3 + Math.round(Math.log2(count + 1))));
+        const half = Math.floor(size / 2);
+        ctx.fillStyle = surfaceColor;
+        ctx.fillRect(px - half - 1, py - half - 1, size + 2, size + 2);
+        ctx.fillStyle = inkColor;
+        ctx.fillRect(px - half, py - half, size, size);
+      }
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  // Pointer drag handlers (mouse + touch)
+  canvas.addEventListener("pointerdown", (e) => {
+    isDragging = true;
+    targetLon = null;
+    targetLat = null;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    rotLon -= dx * 0.008;
+    rotLat = Math.max(-1.35, Math.min(1.35, rotLat + dy * 0.008));
+  });
+
+  function endDrag() {
+    isDragging = false;
+  }
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+
+  requestAnimationFrame(draw);
+}
+
+/* =======================================================
+   7. CV VIEW
+   ======================================================= */
+function renderCv() {
+  const cv = PROFILE_DATA.cv;
+  const dlBtn = document.getElementById("cv-download-btn");
+  dlBtn.href = sanitizeHref(cv.pdfPath, false) || "#";
+
+  document.getElementById("cv-header-name").textContent = PROFILE_DATA.name;
+  document.getElementById("cv-summary").textContent = cv.summary;
+
+  // Meta grid (location + public email only — no phone PII)
+  const metaGrid = document.getElementById("cv-meta-grid");
+  const safeMailHref = sanitizeHref(`mailto:${cv.email}`, false) || "#";
+  metaGrid.innerHTML = `
+    <div class="cv-meta-item">
+      <span class="cv-meta-label">LOCATION</span>
+      <span class="cv-meta-val">${escapeHtml(cv.location)}</span>
+    </div>
+    <div class="cv-meta-item">
+      <span class="cv-meta-label">EMAIL</span>
+      <a class="cv-meta-val" href="${escapeAttr(safeMailHref)}">${escapeHtml(cv.email)}</a>
+    </div>
+  `;
+
+  // Skills
+  const skillsEl = document.getElementById("cv-skills");
+  skillsEl.innerHTML = cv.skills
+    .map((s) => `<span class="tag">${escapeHtml(s)}</span>`)
+    .join("");
+
+  // Experience & Education (reverse chronological from PROFILE_DATA.chapters)
+  const expEl = document.getElementById("cv-experience");
+  const reversedChapters = [...PROFILE_DATA.chapters].reverse();
+  expEl.innerHTML = reversedChapters
+    .map(
+      (ch) => `
+      <div class="cv-exp-item">
+        <div class="cv-exp-head">
+          <span>${escapeHtml(ch.title)}</span>
+          <span>${escapeHtml(ch.period)}</span>
+        </div>
+        <div class="cv-exp-org">${escapeHtml(ch.org)}</div>
+        <p class="cv-exp-summary">${escapeHtml(ch.summary)}</p>
+      </div>
+    `
+    )
+    .join("");
+
+  // Certifications
+  const certsEl = document.getElementById("cv-certifications");
+  certsEl.innerHTML = cv.certifications
+    .map((c) => `<li>${escapeHtml(c)}</li>`)
+    .join("");
+}
+
+/* =======================================================
+   8. UTILITIES & BOOTSTRAP
+   ======================================================= */
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function escapeAttr(str) {
+  return escapeHtml(str);
+}
+
+function sanitizeHref(url, requireHttps) {
+  if (typeof url !== "string") return "";
+  const trimmed = url.trim();
+  if (requireHttps) {
+    return /^https:\/\//i.test(trimmed) ? trimmed : "";
+  }
+  if (/^(#|(\.\/)|https:\/\/|mailto:)/i.test(trimmed)) {
+    return trimmed;
+  }
+  return "";
+}
+
+function initThemeToggle() {
+  const icons = typeof ICONS !== "undefined" ? ICONS : {};
+
+  function syncThemeUi(theme) {
+    const isLight = theme === "light";
+    const btn = document.getElementById("theme-toggle");
+    if (btn) {
+      const iconSvg = isLight ? (icons.moon || "") : (icons.sun || "");
+      const label = isLight ? "[ DARK ]" : "[ LIGHT ]";
+      btn.innerHTML = `${iconSvg}<span>${label}</span>`;
+      btn.setAttribute("aria-pressed", isLight ? "true" : "false");
+    }
+    const heroAvatar = document.getElementById("hero-avatar");
+    if (heroAvatar) {
+      heroAvatar.src = isLight ? "avatar-light.png" : "avatar-dark.png";
+    }
+  }
+
+  const current = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", current);
+  syncThemeUi(current);
+
+  document.addEventListener("click", (e) => {
+    const toggleBtn = e.target.closest("#theme-toggle");
+    if (!toggleBtn) return;
+    const active = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    const nextTheme = active === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", nextTheme);
+    try {
+      localStorage.setItem("theme", nextTheme);
+    } catch (_err) {
+      // Ignore storage errors in private browsing
+    }
+    syncThemeUi(nextTheme);
+  });
+}
+
+function initSeasonalFx() {
+  const canvas = document.getElementById("seasonal-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  let rafId = null;
+  let flakes = [];
+  let cachedTheme = null;
+  let cachedInk = "#f4f4f0";
+
+  function getInitialPref() {
+    try {
+      const saved = localStorage.getItem("seasonal_fx");
+      if (saved === "on" || saved === "off") return saved;
+    } catch (_err) {
+      // Ignore storage errors
+    }
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return "off";
+    }
+    return "on";
+  }
+
+  let fxState = getInitialPref();
+
+  function syncButton() {
+    const btn = document.getElementById("fx-toggle");
+    if (!btn) return;
+    const isOn = fxState === "on";
+    btn.textContent = isOn ? "[ FX: ON ]" : "[ FX: OFF ]";
+    btn.setAttribute("aria-pressed", isOn ? "true" : "false");
+  }
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function createFlakes() {
+    const count = Math.min(56, Math.max(28, Math.floor(window.innerWidth / 28)));
+    flakes = Array.from({ length: count }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      w: 2,
+      h: Math.random() > 0.65 ? 4 : 2,
+      vy: 0.35 + Math.random() * 0.65,
+      vx: (Math.random() - 0.5) * 0.28,
+      alpha: 0.25 + Math.random() * 0.3
+    }));
+  }
+
+  function getInkColor() {
+    const theme = document.documentElement.getAttribute("data-theme") || "dark";
+    if (theme !== cachedTheme) {
+      const cs = getComputedStyle(document.documentElement);
+      cachedInk = cs.getPropertyValue("--text").trim() || (theme === "light" ? "#111111" : "#f4f4f0");
+      cachedTheme = theme;
+    }
+    return cachedInk;
+  }
+
+  function frame() {
+    if (fxState !== "on") return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const ink = getInkColor();
+    ctx.fillStyle = ink;
+
+    for (let i = 0; i < flakes.length; i++) {
+      const f = flakes[i];
+      f.y += f.vy;
+      f.x += f.vx;
+      if (f.y > canvas.height + 6) {
+        f.y = -6;
+        f.x = Math.random() * canvas.width;
+      }
+      if (f.x < -6) f.x = canvas.width + 4;
+      if (f.x > canvas.width + 6) f.x = -4;
+
+      ctx.globalAlpha = f.alpha;
+      ctx.fillRect(Math.round(f.x), Math.round(f.y), f.w, f.h);
+    }
+    ctx.globalAlpha = 1;
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function startFx() {
+    canvas.hidden = false;
+    resizeCanvas();
+    if (flakes.length === 0) createFlakes();
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function stopFx() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    canvas.hidden = true;
+  }
+
+  window.addEventListener("resize", () => {
+    if (fxState !== "on") return;
+    resizeCanvas();
+    createFlakes();
+  });
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("#fx-toggle");
+    if (!btn) return;
+    fxState = fxState === "on" ? "off" : "on";
+    try {
+      localStorage.setItem("seasonal_fx", fxState);
+    } catch (_err) {
+      // Ignore storage errors
+    }
+    syncButton();
+    if (fxState === "on") {
+      startFx();
+    } else {
+      stopFx();
+    }
+  });
+
+  syncButton();
+  if (fxState === "on") {
+    startFx();
+  } else {
+    stopFx();
+  }
+}
+
+function initKeyboardShortcuts() {
+  const KEY_ROUTE_MAP = {
+    "1": "#/about",
+    "2": "#/chapters",
+    "3": "#/lab",
+    "4": "#/hobbies",
+    "5": "#/visitors"
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const target = e.target;
+    if (
+      target &&
+      (target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT" ||
+        target.isContentEditable)
+    ) {
+      return;
+    }
+    const nextHash = KEY_ROUTE_MAP[e.key];
+    if (nextHash && window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+}
+
+function init() {
+  document.getElementById("footer-year").textContent = String(new Date().getFullYear());
+  const updatedEl = document.getElementById("footer-updated");
+  if (updatedEl && PROFILE_DATA.lastUpdated) {
+    updatedEl.textContent = PROFILE_DATA.lastUpdated.toUpperCase();
+  }
+  initThemeToggle();
+  initSeasonalFx();
+  initKeyboardShortcuts();
+  initAvatar();
+  renderAbout();
+  renderChapters();
+  renderLab();
+  renderHobbies();
+  renderCv();
+  renderRoute();
+
+  // Async live data hooks
+  fetchWeather();
+  fetchSpotifyNowPlaying();
+  loadVisitorCities();
+}
+
+init();
+    })();
+  

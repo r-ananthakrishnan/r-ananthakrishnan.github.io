@@ -37,7 +37,9 @@ A zero-framework, 1-bit monochrome personal index and engineering portfolio for 
 
 ```text
 r-ananthakrishnan.github.io/
-├── index.html                        # SPA views, hash router, inline player, globe & FX canvas
+├── index.html                        # SPA views, strict CSP & semantic markup
+├── app.js                            # Hash router, inline Spotify player, 3D globe & FX canvas
+├── theme-init.js                     # No-flash dark/light theme initializer
 ├── style.css                         # 1-bit dark/light design tokens & responsive layout
 ├── data.js                           # Profile data, chapters, lab modules, hobbies & inline SVG icons
 ├── land-data.js                      # Precomputed Natural Earth 110m land bitmap coordinates (3,165 pts)

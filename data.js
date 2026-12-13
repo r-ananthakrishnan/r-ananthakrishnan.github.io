@@ -9,7 +9,7 @@ const PROFILE_DATA = {
     lon: 55.2708
   },
   spotify: {
-    workerUrl: "",
+    workerUrl: "https://spotify-1bit.ananthakr1620.workers.dev",
     fallbackTrack: {
       title: "After Hours",
       artist: "The Weeknd",

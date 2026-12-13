@@ -150,7 +150,24 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
+.ui-icon {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  vertical-align: -2px;
+  flex-shrink: 0;
+}
+
+.header-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 3px 7px;
   border: var(--border);
   background: var(--surface);
@@ -514,8 +531,15 @@ button {
 }
 
 .play-glyph {
-  font-size: 11px;
-  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.55;
+  transition: opacity 80ms linear;
+}
+
+.spotify-now:hover .play-glyph,
+.spotify-now.is-playing .play-glyph {
+  opacity: 1;
 }
 
 #inline-spotify-player {
@@ -550,13 +574,14 @@ button {
 }
 
 .inline-player-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1.5px solid var(--paper);
   background: var(--ink);
   color: var(--paper);
-  font-size: 10px;
-  font-weight: 800;
-  padding: 1px 6px;
-  line-height: 1.2;
+  padding: 2px 5px;
+  line-height: 1;
   flex-shrink: 0;
   transition: background-color 80ms linear, color 80ms linear;
 }
@@ -692,10 +717,23 @@ button {
 
 .rotation-info {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
   min-width: 0;
   font-size: 12px;
+}
+
+.rotation-play {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.35;
+  flex-shrink: 0;
+  transition: opacity 80ms linear;
+}
+
+.rotation-link:hover .rotation-play,
+.rotation-link.is-playing .rotation-play {
+  opacity: 1;
 }
 
 .rotation-index {

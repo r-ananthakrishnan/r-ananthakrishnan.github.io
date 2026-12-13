@@ -126,7 +126,7 @@
         <!-- NOW PLAYING + 5 IN ROTATION -->
         <article class="card">
           <div class="card-header">
-            <span>NOW PLAYING</span>
+            <span class="header-with-icon" id="now-playing-heading">NOW PLAYING</span>
             <span id="spotify-status">LAST PLAYED</span>
           </div>
           <div id="spotify-now-link" class="spotify-now" role="button" tabindex="0" aria-label="Play current track inline">
@@ -140,7 +140,7 @@
                 <span class="eq-bar"></span>
                 <span class="eq-bar"></span>
               </span>
-              <span class="play-glyph" aria-hidden="true">&#9654;</span>
+              <span class="play-glyph" id="spotify-play-icon" aria-hidden="true"></span>
             </div>
           </div>
           <div id="inline-spotify-player" hidden></div>
@@ -370,7 +370,16 @@
         weatherLi.innerHTML = `<span class="now-key">WEATHER</span><span class="now-val weather-inline" id="now-weather-text">Fetching ${escapeHtml(PROFILE_DATA.weather.city)} telemetry...</span>`;
         nowList.appendChild(weatherLi);
 
-        // Spotify fallback + rotation
+        // Spotify fallback + icons + rotation
+        const nowHeading = document.getElementById("now-playing-heading");
+        if (nowHeading) {
+          nowHeading.innerHTML = `${ICONS.music}<span>NOW PLAYING</span>`;
+        }
+        const playIconEl = document.getElementById("spotify-play-icon");
+        if (playIconEl) {
+          playIconEl.innerHTML = ICONS.play;
+        }
+
         renderSpotifyTrack(PROFILE_DATA.spotify.fallbackTrack, false);
         bindInteractiveTrack(document.getElementById("spotify-now-link"), () => currentSpotifyTrack);
 
@@ -384,6 +393,7 @@
             <div class="rotation-link" role="button" tabindex="0" aria-label="Play ${escapeAttr(track.title)} by ${escapeAttr(track.artist)} inline">
               <span class="rotation-info">
                 <span class="rotation-index">${idx}</span>
+                <span class="rotation-play" aria-hidden="true">${ICONS.play}</span>
                 <span class="rotation-text"><span class="rotation-title">${escapeHtml(track.title)}</span> — ${escapeHtml(track.artist)}</span>
               </span>
               <span class="tag">${escapeHtml(track.tag)}</span>
@@ -403,7 +413,9 @@
           const a = document.createElement("a");
           a.className = "btn";
           a.href = safeUrl;
-          a.textContent = item.label;
+          const iconSvg = item.icon && ICONS[item.icon] ? ICONS[item.icon] : "";
+          const extArrow = item.external ? ICONS.arrowUpRight : "";
+          a.innerHTML = `${iconSvg}<span>${escapeHtml(item.label)}</span>${extArrow}`;
           if (item.external) {
             a.target = "_blank";
             a.rel = "noopener noreferrer";
@@ -462,7 +474,7 @@
         closeBtn.type = "button";
         closeBtn.className = "inline-player-close";
         closeBtn.setAttribute("aria-label", "Close inline Spotify player");
-        closeBtn.textContent = "[ × ]";
+        closeBtn.innerHTML = ICONS.close;
         closeBtn.addEventListener("click", (e) => {
           e.preventDefault();
           closeInlinePlayer();
@@ -1185,7 +1197,9 @@
 
         function syncButton(theme) {
           const isLight = theme === "light";
-          btn.textContent = isLight ? "[ DARK ]" : "[ LIGHT ]";
+          btn.innerHTML = isLight
+            ? `${ICONS.moon}<span>DARK</span>`
+            : `${ICONS.sun}<span>LIGHT</span>`;
           btn.setAttribute("aria-pressed", isLight ? "true" : "false");
         }
 

@@ -56,10 +56,10 @@ const PROFILE_DATA = {
     FITNESS: "Gym & getting fit"
   },
   links: [
-    { label: "CV / RESUME", href: "#cv", external: false },
-    { label: "LINKEDIN", href: "https://www.linkedin.com/in/ananthakrishnan-r-298698260", external: true },
-    { label: "INSTAGRAM", href: "https://www.instagram.com/sloth.zip__", external: true },
-    { label: "EMAIL", href: "mailto:rananthakrishnan98@gmail.com", external: false }
+    { label: "CV / RESUME", href: "#cv", external: false, icon: "file" },
+    { label: "LINKEDIN", href: "https://www.linkedin.com/in/ananthakrishnan-r-298698260", external: true, icon: "linkedin" },
+    { label: "INSTAGRAM", href: "https://www.instagram.com/sloth.zip__", external: true, icon: "instagram" },
+    { label: "EMAIL", href: "mailto:rananthakrishnan98@gmail.com", external: false, icon: "mail" }
   ],
   chapters: [
     {
@@ -145,4 +145,17 @@ const PROFILE_DATA = {
       "B.Tech in Mechanical Engineering — Saintgits College of Engineering, Kottayam"
     ]
   }
+};
+
+const ICONS = {
+  sun: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M11 2h2v3h-2V2zm0 17h2v3h-2v-3zM2 11h3v2H2v-2zm17 0h3v2h-3v-2zM5 5h2v2H5V5zm12 12h2v2h-2v-2zm0-12h2v2h-2V5zM5 17h2v2H5v-2zM9 7h6v2h2v6h-2v2H9v-2H7V9h2V7zm0 2v6h6V9H9z"/></svg>',
+  moon: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M10 3h4v2h-2v2h-2v6h2v2h2v2h4v-2h2v4h-2v2H8v-2H6v-2H4V9h2V7h2V5h2V3z"/></svg>',
+  play: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 4h2v2h2v2h2v2h2v1h2v2h-2v1h-2v2h-2v2H9v2H7V4z"/></svg>',
+  music: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M9 4h11v12h-2v2h-4v-4h4V8h-7v10h-2v2H5v-4h4V4z"/></svg>',
+  close: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 5h2v2h2v2h2v2h2V9h2V7h2V5h2v2h-2v2h-2v2h-2v2h2v2h2v2h2v2h-2v-2h-2v-2h-2v-2h-2v2H9v2H7v2H5v-2h2v-2h2v-2h2v-2H9V9H7V7H5V5z"/></svg>',
+  arrowUpRight: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 5h12v12h-2V9h-2v2h-2v2h-2v2H9v2H7v-2h2v-2h2v-2h2V9h2V7H7V5z"/></svg>',
+  linkedin: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 3h18v18H3V3zm2 2v14h14V5H5zm2 2h2v2H7V7zm0 4h2v6H7v-6zm4 0h6v6h-2v-4h-2v4h-2v-6z"/></svg>',
+  instagram: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 3h18v18H3V3zm2 2v14h14V5H5zm10 2h2v2h-2V7zM9 9h6v6H9V9zm2 2v2h2v-2h-2z"/></svg>',
+  mail: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 5h20v14H2V5zm2 2v2h2v2h2v2h2v2h4v-2h2v-2h2V9h2V7H4zm16 10v-6h-2v2h-2v2h-2v2h-4v-2H8v-2H6v-2H4v6h16z"/></svg>',
+  file: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 2h10v2h2v2h2v2h2v14H4V2zm2 2v16h12V10h-6V4H6zm8 0v4h4V6h-2V4h-2zm-6 8h8v2H8v-2zm0 4h8v2H8v-2z"/></svg>'
 };

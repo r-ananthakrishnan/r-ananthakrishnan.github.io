@@ -354,12 +354,23 @@ function wmoCodeToText(code) {
   return "FAIR";
 }
 
+async function fetchWithTimeout(url, options, timeoutMs) {
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    const fetchOpts = controller ? { ...options, signal: controller.signal } : options;
+    return await fetch(url, fetchOpts);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 async function fetchWeather() {
   const { city, lat, lon } = PROFILE_DATA.weather;
   const badge = document.getElementById("weather-badge");
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
   try {
-    const res = await fetch(url);
+    const res = await fetchWithTimeout(url, {}, 4000);
     if (!res.ok) throw new Error("Weather request failed");
     const data = await res.json();
     const cw = data && data.current_weather;
@@ -371,7 +382,7 @@ async function fetchWeather() {
     }
   } catch (_err) {
     if (badge) {
-      badge.textContent = `${city.toUpperCase()}: LIVE N/A`;
+      badge.textContent = "DUBAI, UAE";
     }
   }
 }
@@ -510,6 +521,9 @@ function renderChapters() {
   // 3. ABOUT directory index smooth scroll-to-top on click
   document.querySelectorAll("[data-dir-route]").forEach((link) => {
     link.addEventListener("click", () => {
+      if (link.dataset.dirRoute === "cv") {
+        unlockCvTab();
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
@@ -735,7 +749,7 @@ async function loadVisitorCities() {
 
   try {
     const method = alreadyLogged ? "GET" : "POST";
-    const res = await fetch(endpoint, { method });
+    const res = await fetchWithTimeout(endpoint, { method }, 5000);
     if (!res.ok) throw new Error("Visit endpoint failed");
     if (!alreadyLogged) {
       try {
@@ -783,7 +797,10 @@ async function loadVisitorCities() {
       }
     }
   } catch (_err) {
-    // Keep fallback telemetry gracefully
+    const latestMetaEl = document.getElementById("stat-latest-meta");
+    if (latestMetaEl) {
+      latestMetaEl.textContent = "telemetry unavailable on current network";
+    }
   }
 }
 

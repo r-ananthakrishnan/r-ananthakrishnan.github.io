@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=5" />
+  <link rel="stylesheet" href="./style.css?v=6" />
 </head>
 <body>
   <div class="site-shell">
@@ -58,11 +58,19 @@
             <div class="avatar-badge" id="hero-badge">MEP BIM &amp; AUTOMATION</div>
             <div class="avatar-stage">
               <img
-                src="./avatar.png"
-                alt="R Ananthakrishnan portrait"
+                id="hero-avatar"
+                src="avatar-dark.png"
+                alt="Ananthakrishnan (Ananth)"
                 class="avatar-img"
-                id="avatar-img"
               />
+              <script>
+                (function () {
+                  if (document.documentElement.getAttribute("data-theme") === "light") {
+                    var el = document.getElementById("hero-avatar");
+                    if (el) el.src = "avatar-light.png";
+                  }
+                })();
+              </script>
               <!-- Clean 1-bit SVG fallback if avatar.png is missing -->
               <svg
                 id="avatar-fallback"
@@ -274,7 +282,7 @@
     </footer>
   </div>
 
-  <script src="./data.js?v=6"></script>
+  <script src="./data.js?v=7"></script>
   <script>
     (function () {
       "use strict";
@@ -333,7 +341,7 @@
          2. ABOUT VIEW
          ======================================================= */
       function initAvatar() {
-        const img = document.getElementById("avatar-img");
+        const img = document.getElementById("hero-avatar");
         const fallback = document.getElementById("avatar-fallback");
         if (!img || !fallback) return;
 
@@ -343,6 +351,10 @@
         }
 
         img.addEventListener("error", showFallback);
+        img.addEventListener("load", () => {
+          img.style.display = "block";
+          fallback.style.display = "none";
+        });
         if (img.complete && img.naturalWidth === 0) {
           showFallback();
         }
@@ -1200,19 +1212,24 @@
       function initThemeToggle() {
         const icons = typeof ICONS !== "undefined" ? ICONS : {};
 
-        function syncButton(theme) {
-          const btn = document.getElementById("theme-toggle");
-          if (!btn) return;
+        function syncThemeUi(theme) {
           const isLight = theme === "light";
-          const iconSvg = isLight ? (icons.moon || "") : (icons.sun || "");
-          const label = isLight ? "[ DARK ]" : "[ LIGHT ]";
-          btn.innerHTML = `${iconSvg}<span>${label}</span>`;
-          btn.setAttribute("aria-pressed", isLight ? "true" : "false");
+          const btn = document.getElementById("theme-toggle");
+          if (btn) {
+            const iconSvg = isLight ? (icons.moon || "") : (icons.sun || "");
+            const label = isLight ? "[ DARK ]" : "[ LIGHT ]";
+            btn.innerHTML = `${iconSvg}<span>${label}</span>`;
+            btn.setAttribute("aria-pressed", isLight ? "true" : "false");
+          }
+          const heroAvatar = document.getElementById("hero-avatar");
+          if (heroAvatar) {
+            heroAvatar.src = isLight ? "avatar-light.png" : "avatar-dark.png";
+          }
         }
 
         const current = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
         document.documentElement.setAttribute("data-theme", current);
-        syncButton(current);
+        syncThemeUi(current);
 
         document.addEventListener("click", (e) => {
           const toggleBtn = e.target.closest("#theme-toggle");
@@ -1225,7 +1242,7 @@
           } catch (_err) {
             // Ignore storage errors in private browsing
           }
-          syncButton(nextTheme);
+          syncThemeUi(nextTheme);
         });
       }
 

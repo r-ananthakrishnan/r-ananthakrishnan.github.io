@@ -1,7 +1,7 @@
 const PROFILE_DATA = {
   name: "R ANANTHAKRISHNAN",
   badge: "MEP BIM & AUTOMATION",
-  headline: "Hi, I’m Ananth.",
+  headline: "Hi, I’m Ananthakrishnan (Ananth).",
   bio: "Mechanical Engineer & MEP BIM Coordinator in Dubai (4.5+ yrs in UAE/GCC AEC). I lead multidisciplinary Revit & Navisworks coordination across high-rise and hospitality projects, and build custom C#/.NET, Python, and AI automation tools to strip repetitive QA and sheet work out of BIM delivery.",
   weather: {
     city: "Dubai",

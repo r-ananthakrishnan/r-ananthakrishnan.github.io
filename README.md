@@ -6,6 +6,15 @@ A zero-framework, 1-bit monochrome personal index and engineering portfolio for 
 
 ---
 
+## Features
+
+- **1-Bit Themes & Seasonal FX:** `[ DARK ]` and `[ LIGHT ]` high-contrast 1-bit themes powered by CSS custom properties (`data-theme`) with zero flash on reload, theme-matched avatars (`avatar-dark.png` / `avatar-light.png`), and a toggleable seasonal pixel snow drift canvas (`[ FX: ON ]` / `[ FX: OFF ]`, respecting `prefers-reduced-motion`).
+- **Interactive Timeline & Chapters Dossier:** Horizontal `2016 → NOW` career/education timeline on `ABOUT` with live `UP CLOSE` hover/tap inspection, paired with a reverse-chronological `CHAPTERS` dossier and 4-row directory index.
+- **3D Natural Earth Globe & Live Visitor Telemetry (`VISITORS`):** Orthographic 1-bit bitmap globe (`3,165` precomputed Natural Earth 110m land coordinates in `land-data.js`) and live visitor dashboard backed by Cloudflare Workers + KV (`/visit`, zero cookies or stored IPs).
+- **Live Spotify Playback & Curated Rotation (`HOBBIES`):** Live/last-played track status and `5 IN ROTATION` inline 1-bit Spotify preview player powered by a serverless Cloudflare Worker (`/` and `/track-id`).
+
+---
+
 ## Architecture
 
 ### Frontend (Zero Dependencies)
@@ -57,9 +66,11 @@ Then open `http://localhost:8080/` (or jump directly to `http://localhost:8080/#
 
 ---
 
-## Credits
+## Credits & Copyright
 
-- **Design Inspiration:** [xinrui-z.github.io](https://xinrui-z.github.io/)
+- **Design Inspiration:** [xinrui-z.github.io](https://xinrui-z.github.io/) for the 1-bit personal index aesthetic
 - **Coastline Data:** [Natural Earth](https://www.naturalearthdata.com/) via [world-atlas](https://github.com/topojson/world-atlas) (`land-110m.json`)
 - **Icons:** 1-bit pixel style inspired by [Pixelarticons](https://pixelarticons.com/)
 - **Typography:** [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk) via Google Fonts
+
+&copy; 2026 R Ananthakrishnan — All rights reserved.

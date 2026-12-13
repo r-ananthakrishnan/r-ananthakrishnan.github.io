@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self';" />
+  <title>404 // SIGNAL LOST — R ANANTHAKRISHNAN</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%230d0d0d'/%3E%3Crect x='1' y='1' width='14' height='14' fill='none' stroke='%23f4f4f0' stroke-width='1'/%3E%3Cpath d='M4 12V4h2v2h4V4h2v8h-2V8H6v4H4z' fill='%23f4f4f0'/%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var theme = saved === "light" || saved === "dark"
+          ? saved
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css?v=14" />
+</head>
+<body>
+  <div class="site-shell">
+    <main class="view-section">
+      <article class="card">
+        <div class="card-header">
+          <span>ERR // 404</span>
+          <span>DXB // OFFLINE NODE</span>
+        </div>
+        <div class="card-body">
+          <h1 class="hero-headline">404 // SIGNAL LOST</h1>
+          <p class="hero-bio">The route you requested does not exist on this index, or the coordinate has moved.</p>
+          <p><a href="/" class="btn btn--inverted">[ RETURN TO INDEX ]</a></p>
+        </div>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

@@ -1166,27 +1166,14 @@ main,
 .lab-card {
   border: var(--border);
   box-shadow: var(--shadow);
-  background: var(--paper);
+  background: var(--surface);
 }
 
-.lab-trigger {
-  width: 100%;
-  text-align: left;
-  border: none;
+.lab-card-body {
   padding: 14px;
-  background: var(--paper);
-  color: var(--ink);
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 12px;
-  transition: background-color 80ms linear, color 80ms linear;
-}
-
-.lab-trigger:hover,
-.lab-card.is-open .lab-trigger {
-  background: var(--ink);
-  color: var(--paper);
 }
 
 .lab-head {
@@ -1205,35 +1192,78 @@ main,
 .lab-subtitle {
   font-size: 12px;
   line-height: 1.45;
+  color: var(--muted);
 }
 
-.lab-toggle-badge {
-  font-size: 12px;
-  font-weight: 800;
-  flex-shrink: 0;
-  padding-top: 2px;
+.lab-proof-btn {
+  align-self: flex-start;
+  padding: 5px 9px;
+  border: 1.5px solid var(--border-color);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 80ms linear, color 80ms linear, transform 60ms linear;
+}
+
+.lab-proof-btn:hover,
+.lab-card.is-open .lab-proof-btn {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.lab-proof-btn:active {
+  transform: translate(1px, 1px);
 }
 
 .lab-detail {
   display: none;
   padding: 14px;
-  border-top: var(--border);
+  border-top: 1px solid var(--border-color);
   font-size: 12px;
-  line-height: 1.6;
-  background: var(--paper);
-  color: var(--ink);
+  line-height: 1.55;
+  background: var(--surface-alt);
+  color: var(--text);
 }
 
 .lab-card.is-open .lab-detail {
   display: block;
 }
 
-.lab-detail-label {
+.lab-proof-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lab-proof-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3px;
+}
+
+@media (min-width: 520px) {
+  .lab-proof-row {
+    grid-template-columns: 128px 1fr;
+    gap: 12px;
+    align-items: baseline;
+  }
+}
+
+.lab-proof-key {
   font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  margin-bottom: 6px;
+  color: var(--muted);
+}
+
+.lab-proof-val {
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 /* =========================================================

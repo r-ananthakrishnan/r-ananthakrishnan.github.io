@@ -43,7 +43,8 @@ r-ananthakrishnan.github.io/
 ├── land-data.js                      # Precomputed Natural Earth 110m land bitmap coordinates (3,165 pts)
 ├── avatar-dark.png                   # 1-bit portrait for dark theme
 ├── avatar-light.png                  # 1-bit portrait for light theme
-├── avatar.png                        # Original portrait asset
+├── og-preview.png                    # 1200×630 1-bit Open Graph social preview card
+├── 404.html                          # Custom 1-bit 404 fallback page
 ├── R_Ananthakrishnan_MEP_BIM_CV.pdf  # Downloadable PDF resume linked from #/cv
 └── README.md                         # Project dossier
 ```

@@ -10,7 +10,13 @@
   <meta property="og:description" content="R Ananthakrishnan — Mechanical Engineer, MEP BIM Lead/Coordinator, and AEC automation builder in Dubai." />
   <meta property="og:url" content="https://r-ananthakrishnan.github.io/" />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://r-ananthakrishnan.github.io/avatar-dark.png" />
+  <meta property="og:image" content="https://r-ananthakrishnan.github.io/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="R Ananthakrishnan — MEP BIM &amp; Automation" />
+  <meta name="twitter:description" content="R Ananthakrishnan — Mechanical Engineer, MEP BIM Lead/Coordinator, and AEC automation builder in Dubai." />
+  <meta name="twitter:image" content="https://r-ananthakrishnan.github.io/og-preview.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%230d0d0d'/%3E%3Crect x='1' y='1' width='14' height='14' fill='none' stroke='%23f4f4f0' stroke-width='1'/%3E%3Cpath d='M5 4h6v2H9v6H7V6H5V4z' fill='%23f4f4f0'/%3E%3Crect x='5' y='4' width='6' height='2' fill='%23f4f4f0'/%3E%3Cpath d='M4 12V4h2v2h4V4h2v8h-2V8H6v4H4z' fill='%23f4f4f0'/%3E%3C/svg%3E" />
   <script>
     (function () {
@@ -28,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=13" />
+  <link rel="stylesheet" href="./style.css?v=14" />
 </head>
 <body>
   <canvas id="seasonal-canvas" aria-hidden="true"></canvas>
@@ -80,7 +86,7 @@
                   }
                 })();
               </script>
-              <!-- Clean 1-bit SVG fallback if avatar.png is missing -->
+              <!-- Clean 1-bit SVG fallback if portrait fails to load -->
               <svg
                 id="avatar-fallback"
                 class="avatar-fallback"
@@ -393,7 +399,7 @@
   </div>
 
   <script src="./land-data.js?v=1"></script>
-  <script src="./data.js?v=16"></script>
+  <script src="./data.js?v=17"></script>
   <script>
     (function () {
       "use strict";
@@ -836,11 +842,15 @@
                   type="button"
                   class="timeline-bar ${idx === selectedChapterIdx ? "is-selected" : ""}"
                   data-chapter-bar="${idx}"
-                  style="left:${leftPct.toFixed(2)}%; width:${widthPct.toFixed(2)}%;"
                   aria-label="Inspect ${escapeAttr(ch.title)} (${escapeAttr(ch.period)})"
                 ></button>
               </div>
             `;
+            const barEl = row.querySelector(".timeline-bar");
+            if (barEl) {
+              barEl.style.left = `${leftPct.toFixed(2)}%`;
+              barEl.style.width = `${widthPct.toFixed(2)}%`;
+            }
             rowsEl.appendChild(row);
           }
         });
@@ -909,37 +919,47 @@
       }
 
       /* =======================================================
-         4. LAB VIEW (Expandable Technical Cards)
+         4. LAB VIEW (Expandable Workflow Proof Drawers)
          ======================================================= */
       function renderLab() {
         const list = document.getElementById("lab-list");
+        if (!list) return;
         list.innerHTML = "";
         PROFILE_DATA.lab.forEach((item, idx) => {
           const article = document.createElement("article");
           article.className = "lab-card";
-          if (idx === 0) article.classList.add("is-open");
 
-          const isOpen = idx === 0;
           article.innerHTML = `
-            <button type="button" class="lab-trigger" aria-expanded="${isOpen ? "true" : "false"}">
-              <span class="lab-head">
+            <div class="lab-card-body">
+              <div class="lab-head">
                 <span class="lab-title">${String(idx + 1).padStart(2, "0")} // ${escapeHtml(item.title)}</span>
                 <span class="lab-subtitle">${escapeHtml(item.subtitle)}</span>
-              </span>
-              <span class="lab-toggle-badge">${isOpen ? "[-]" : "[+]"}</span>
-            </button>
+              </div>
+              <button type="button" class="lab-proof-btn" aria-expanded="false">[ + ARCHITECTURE / OUTCOME ]</button>
+            </div>
             <div class="lab-detail">
-              <div class="lab-detail-label">TECHNICAL BRIEF //</div>
-              <div>${escapeHtml(item.detail)}</div>
+              <div class="lab-proof-grid">
+                <div class="lab-proof-row">
+                  <span class="lab-proof-key">PROBLEM</span>
+                  <span class="lab-proof-val">${escapeHtml(item.problem || item.detail)}</span>
+                </div>
+                <div class="lab-proof-row">
+                  <span class="lab-proof-key">STACK / PIPELINE</span>
+                  <span class="lab-proof-val">${escapeHtml(item.stack || "")}</span>
+                </div>
+                <div class="lab-proof-row">
+                  <span class="lab-proof-key">OUTCOME</span>
+                  <span class="lab-proof-val">${escapeHtml(item.outcome || item.detail)}</span>
+                </div>
+              </div>
             </div>
           `;
 
-          const trigger = article.querySelector(".lab-trigger");
-          const badge = article.querySelector(".lab-toggle-badge");
+          const trigger = article.querySelector(".lab-proof-btn");
           trigger.addEventListener("click", () => {
             const nowOpen = article.classList.toggle("is-open");
             trigger.setAttribute("aria-expanded", nowOpen ? "true" : "false");
-            badge.textContent = nowOpen ? "[-]" : "[+]";
+            trigger.textContent = nowOpen ? "[ - ARCHITECTURE / OUTCOME ]" : "[ + ARCHITECTURE / OUTCOME ]";
           });
 
           list.appendChild(article);
@@ -1093,8 +1113,10 @@
                   <span class="top-country-name">${escapeHtml(c.name || "Unknown")}</span>
                   <span class="top-country-count">${escapeHtml(count.toLocaleString())}</span>
                 </div>
-                <div class="top-country-track"><span class="top-country-bar" style="width:${pct}%"></span></div>
+                <div class="top-country-track"><span class="top-country-bar"></span></div>
               `;
+              const barSpan = li.querySelector(".top-country-bar");
+              if (barSpan) barSpan.style.width = `${pct}%`;
               countriesList.appendChild(li);
             });
           }
@@ -1657,6 +1679,35 @@
         }
       }
 
+      function initKeyboardShortcuts() {
+        const KEY_ROUTE_MAP = {
+          "1": "#/about",
+          "2": "#/chapters",
+          "3": "#/lab",
+          "4": "#/hobbies",
+          "5": "#/visitors"
+        };
+
+        document.addEventListener("keydown", (e) => {
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          const target = e.target;
+          if (
+            target &&
+            (target.tagName === "INPUT" ||
+              target.tagName === "TEXTAREA" ||
+              target.tagName === "SELECT" ||
+              target.isContentEditable)
+          ) {
+            return;
+          }
+          const nextHash = KEY_ROUTE_MAP[e.key];
+          if (nextHash && window.location.hash !== nextHash) {
+            window.location.hash = nextHash;
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        });
+      }
+
       function init() {
         document.getElementById("footer-year").textContent = String(new Date().getFullYear());
         const updatedEl = document.getElementById("footer-updated");
@@ -1665,6 +1716,7 @@
         }
         initThemeToggle();
         initSeasonalFx();
+        initKeyboardShortcuts();
         initAvatar();
         renderAbout();
         renderChapters();

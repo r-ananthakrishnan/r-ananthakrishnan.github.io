@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=9" />
+  <link rel="stylesheet" href="./style.css?v=10" />
 </head>
 <body>
   <canvas id="seasonal-canvas" aria-hidden="true"></canvas>
@@ -359,7 +359,7 @@
   </div>
 
   <script src="./land-data.js?v=1"></script>
-  <script src="./data.js?v=11"></script>
+  <script src="./data.js?v=12"></script>
   <script>
     (function () {
       "use strict";
@@ -896,14 +896,42 @@
           { key: "FITNESS", type: "list", items: PROFILE_DATA.hobbies.fitness }
         ];
 
+        if (PROFILE_DATA.hobbies.screen) {
+          categories.push({
+            key: PROFILE_DATA.hobbies.screen.title,
+            icon: PROFILE_DATA.hobbies.screen.icon,
+            description: PROFILE_DATA.hobbies.screen.description,
+            type: "desc-tags",
+            items: PROFILE_DATA.hobbies.screen.tags
+          });
+        }
+
+        if (PROFILE_DATA.hobbies.vibeCoding) {
+          categories.push({
+            key: PROFILE_DATA.hobbies.vibeCoding.title,
+            icon: PROFILE_DATA.hobbies.vibeCoding.icon,
+            description: PROFILE_DATA.hobbies.vibeCoding.description,
+            type: "desc-tags",
+            items: PROFILE_DATA.hobbies.vibeCoding.tags
+          });
+        }
+
         categories.forEach((cat) => {
           const card = document.createElement("article");
           card.className = "card";
+          const iconSvg = cat.icon && ICONS[cat.icon] ? ICONS[cat.icon] : "";
           let bodyHtml = "";
           if (cat.type === "tags") {
             bodyHtml = `<div class="genre-pills" id="hobby-music-pills">${cat.items
               .map((g) => `<span class="tag">${escapeHtml(g)}</span>`)
               .join("")}</div>`;
+          } else if (cat.type === "desc-tags") {
+            bodyHtml = `
+              <p class="hobby-desc">${escapeHtml(cat.description || "")}</p>
+              <div class="genre-pills">${cat.items
+                .map((g) => `<span class="tag">${escapeHtml(g)}</span>`)
+                .join("")}</div>
+            `;
           } else {
             bodyHtml = `<ul class="hobby-list">${cat.items
               .map((it) => `<li>${escapeHtml(it)}</li>`)
@@ -912,7 +940,7 @@
 
           card.innerHTML = `
             <div class="card-header">
-              <span>${cat.key}</span>
+              <span class="header-with-icon">${iconSvg}<span>${escapeHtml(cat.key)}</span></span>
               <span>[${String(cat.items.length).padStart(2, "0")}]</span>
             </div>
             ${bodyHtml}

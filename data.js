@@ -150,7 +150,32 @@ const PROFILE_DATA = {
     ],
     fitness: [
       "Gym & getting fit"
-    ]
+    ],
+    screen: {
+      title: "ANIME, MOVIES & SERIES",
+      icon: "tv",
+      description: "Korean dramas, dark sci-fi & superhero series, comic compendiums, and anime & game OSTs.",
+      tags: [
+        "Doona!",
+        "Nevertheless",
+        "At a Distance, Spring Is Green",
+        "The Boys",
+        "Invincible",
+        "Anime & Game OSTs"
+      ]
+    },
+    vibeCoding: {
+      title: "VIBE CODING & TINKERING",
+      icon: "terminal",
+      description: "Weekend and after-hours rapid AI-assisted prototyping with Claude, OpenCode, and Antigravity.",
+      tags: [
+        "1-Bit Web Tools",
+        "MarkupCraft",
+        "PDFCraft",
+        "Local Offline LLMs",
+        "Experimental UIs"
+      ]
+    }
   },
   cv: {
     pdfPath: "./R_Ananthakrishnan_MEP_BIM_CV.pdf",
@@ -189,5 +214,7 @@ const ICONS = {
   pin: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M8 2h8v2h2v2h2v6h-2v2h-2v2h-2v2h-2v4h-2v-4H8v-2H6v-2H4V6h2V4h2V2zm2 4v2H8v4h2v2h4v-2h2V8h-2V6h-4z"/></svg>',
   briefcase: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M8 3h8v2h2v2h4v14H2V7h4V5h2V3zm2 2v2h4V5h-4zM4 9v4h16V9H4zm0 6v4h16v-4h-6v2h-4v-2H4z"/></svg>',
   code: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M8 6h2v2H8v2H6v4h2v2h2v2H8v-2H6v-2H4v-4h2V8h2V6zm8 0h-2v2h2v2h2v4h-2v2h-2v2h2v-2h2v-2h2v-4h-2V8h-2V6zm-5 12h2v-4h2v-4h-2V6h-2v4H9v4h2v4z"/></svg>',
+  tv: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 3h2v2h2v2h2V5h2V3h2v2h-2v2h7v13H2V7h7V5H7V3zM4 9v9h16V9H4zm3 2h10v5H7v-5z"/></svg>',
+  terminal: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 4h20v16H2V4zm2 2v12h16V6H4zm2 3h2v2h2v2H8v2H6v-2h2v-2H6V9zm6 4h6v2h-6v-2z"/></svg>',
   spotify: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" shape-rendering="crispEdges" aria-hidden="true"><path d="M8 2h8v2h4v4h2v8h-2v4h-4v2H8v-2H4v-4H2V8h2V4h4V2zm-2 7v2h3v-1h6v1h3V9h-3V8H9v1H6zm1 4v2h2v-1h6v1h2v-2h-2v-1H9v1H7zm1 4v2h2v-1h4v1h2v-2h-2v-1h-4v1H8z"/></svg>'
 };

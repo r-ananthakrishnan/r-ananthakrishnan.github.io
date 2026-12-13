@@ -3,14 +3,17 @@
    Space Grotesk typography, zero border-radius, crisp borders
    ========================================================= */
 
-:root {
+:root,
+[data-theme="dark"] {
   color-scheme: dark;
   --bg: #0d0d0d;
   --surface: #141414;
+  --surface-alt: #1c1c1c;
+  --surface-hover: #f4f4f0;
   --card: var(--surface);
   --paper: var(--surface);
-  --ink: #f4f4f0;
-  --text: var(--ink);
+  --text: #f4f4f0;
+  --ink: var(--text);
   --muted: #b0b0aa;
   --border-color: #f4f4f0;
   --border: 2px solid var(--border-color);
@@ -25,13 +28,15 @@ html[data-theme="light"],
 [data-theme="light"] {
   color-scheme: light;
   --bg: #f4f4f0;
-  --surface: #eaeae5;
+  --surface: #ffffff;
+  --surface-alt: #eaeae5;
+  --surface-hover: #111111;
   --card: var(--surface);
   --paper: var(--surface);
-  --ink: #0d0d0d;
-  --text: var(--ink);
-  --muted: #4a4a4a;
-  --border-color: #0d0d0d;
+  --text: #111111;
+  --ink: var(--text);
+  --muted: #555555;
+  --border-color: #111111;
   --border: 2px solid var(--border-color);
   --shadow: 4px 4px 0 var(--border-color);
   --shadow-pressed: 2px 2px 0 var(--border-color);
@@ -248,14 +253,10 @@ button {
   border-right: none;
 }
 
-.nav-tab:hover {
-  background: var(--ink);
-  color: var(--paper);
-}
-
+.nav-tab:hover,
 .nav-tab.active {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--text);
+  color: var(--bg);
 }
 
 @media (min-width: 420px) {
@@ -347,8 +348,8 @@ button {
 }
 
 .btn:hover {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--text);
+  color: var(--bg);
 }
 
 .btn:active {
@@ -357,13 +358,13 @@ button {
 }
 
 .btn--inverted {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--text);
+  color: var(--bg);
 }
 
 .btn--inverted:hover {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--text);
 }
 
 .tag {
@@ -441,7 +442,13 @@ button {
   height: 100%;
   object-fit: cover;
   display: block;
-  filter: grayscale(100%) contrast(1.4);
+  filter: invert(0.92) contrast(1.2);
+  mix-blend-mode: lighten;
+}
+
+[data-theme="light"] .avatar-img {
+  filter: contrast(1.15);
+  mix-blend-mode: multiply;
 }
 
 .avatar-fallback {
@@ -677,6 +684,7 @@ button {
 .rotation-header {
   padding: 7px 14px;
   border-bottom: var(--border);
+  background: var(--surface-alt);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.06em;

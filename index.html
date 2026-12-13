@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=7" />
+  <link rel="stylesheet" href="./style.css?v=8" />
 </head>
 <body>
   <div class="site-shell">
@@ -220,16 +220,87 @@
 
       <!-- ==================== VIEW: VISITORS ==================== -->
       <section id="view-visitors" class="view-section hidden" data-view="visitors">
-        <article class="card">
-          <div class="card-header">
-            <span>WHO’S DROPPED BY // 1-BIT GLOBE</span>
-            <span id="globe-focus-label">[02 CITIES] // LATEST: DUBAI</span>
+        <div class="visitors-intro">
+          <div class="visitors-kicker">&#9632; VISITORS</div>
+          <h1 class="visitors-heading">Who’s dropped by</h1>
+          <p class="visitors-subtitle">Every square is a city someone has visited from. Watch for a while and you may catch someone arriving.</p>
+        </div>
+
+        <!-- Main Split Box: GLOBE + Right Telemetry Column -->
+        <article class="card visitors-main-card">
+          <div class="globe-topbar">
+            <span class="globe-topbar-title">GLOBE</span>
+            <span class="globe-topbar-rules" aria-hidden="true"></span>
+            <span class="globe-topbar-live">
+              <span class="blink-square" aria-hidden="true"></span>
+              <span>LIVE</span>
+            </span>
           </div>
-          <div class="globe-wrap">
-            <canvas id="globe-canvas" width="340" height="340" aria-label="Interactive draggable 1-bit dotted globe showing visitor cities"></canvas>
-            <p class="globe-hint">Every square is a city someone has visited from. Drag to rotate.</p>
+
+          <div class="visitors-split">
+            <!-- Left ~62%: Globe Canvas + Legend -->
+            <div class="visitors-globe-col">
+              <div class="globe-wrap">
+                <canvas id="globe-canvas" width="340" height="340" aria-label="Interactive draggable 1-bit dotted globe showing visitor cities"></canvas>
+              </div>
+              <div class="globe-legend">
+                <span class="globe-legend-items">
+                  <span>&#9632; a city; bigger means more visits</span>
+                  <span>&#22238; you, roughly</span>
+                </span>
+                <span class="globe-legend-drag">Drag to spin</span>
+              </div>
+            </div>
+
+            <!-- Right ~38%: Telemetry Column -->
+            <div class="visitors-stats-col">
+              <div class="stat-block stat-block--hero">
+                <span class="stat-label">TOTAL VISITS</span>
+                <span class="stat-big-num" id="stat-total-visits">—</span>
+              </div>
+
+              <div class="stat-subgrid">
+                <div class="stat-mini">
+                  <span class="stat-label">TODAY</span>
+                  <span class="stat-mini-num" id="stat-today-visits">—</span>
+                </div>
+                <div class="stat-mini">
+                  <span class="stat-label">COUNTRIES</span>
+                  <span class="stat-mini-num" id="stat-country-count">—</span>
+                </div>
+                <div class="stat-mini">
+                  <span class="stat-label">CITIES</span>
+                  <span class="stat-mini-num" id="stat-city-count">—</span>
+                </div>
+              </div>
+
+              <div class="stat-block stat-block--latest">
+                <span class="stat-label">LATEST VISIT</span>
+                <span class="stat-latest-place" id="stat-latest-place">—</span>
+                <span class="stat-latest-meta" id="stat-latest-meta">loading telemetry...</span>
+              </div>
+            </div>
           </div>
         </article>
+
+        <!-- Bottom Two-Column Cards -->
+        <div class="visitors-bottom-grid">
+          <article class="card">
+            <div class="card-header">
+              <span>RECENT VISITS</span>
+              <span id="recent-visits-count">[00]</span>
+            </div>
+            <ul class="recent-visits-list" id="recent-visits-list"></ul>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <span>TOP COUNTRIES</span>
+              <span id="top-countries-count">[00]</span>
+            </div>
+            <ul class="top-countries-list" id="top-countries-list"></ul>
+          </article>
+        </div>
       </section>
 
       <!-- ==================== VIEW: CV ==================== -->
@@ -281,7 +352,7 @@
     </footer>
   </div>
 
-  <script src="./data.js?v=8"></script>
+  <script src="./data.js?v=9"></script>
   <script>
     (function () {
       "use strict";
@@ -860,34 +931,144 @@
       }
 
       /* =======================================================
-         6. VISITORS VIEW (Live Cloudflare KV 1-bit Dotted Globe)
+         6. VISITORS VIEW (Full 1-bit Telemetry Dashboard + Globe)
          ======================================================= */
-      let visitorCities = (PROFILE_DATA.visitors && Array.isArray(PROFILE_DATA.visitors.fallbackCities)
-        ? PROFILE_DATA.visitors.fallbackCities
-        : [
-            { city: "DUBAI", lat: 25.2, lon: 55.27 },
-            { city: "KOCHI", lat: 9.93, lon: 76.27 }
+      let visitorTelemetry =
+        (PROFILE_DATA.visitors && PROFILE_DATA.visitors.fallbackData) || {
+          totalVisits: 2,
+          todayVisits: 2,
+          countryCount: 2,
+          cityCount: 2,
+          latestVisit: { city: "Dubai", country: "United Arab Emirates", ts: Date.now() },
+          cities: [
+            { city: "Dubai", country: "United Arab Emirates", code: "AE", lat: 25.2, lon: 55.27, count: 1 },
+            { city: "Kochi", country: "India", code: "IN", lat: 9.93, lon: 76.27, count: 1 }
+          ],
+          recent: [
+            { city: "Dubai", country: "United Arab Emirates", ts: Date.now() },
+            { city: "Kochi", country: "India", ts: Date.now() - 600000 }
+          ],
+          topCountries: [
+            { name: "United Arab Emirates", count: 1 },
+            { name: "India", count: 1 }
           ]
-      ).map((c) => ({
-        city: String(c.city || "UNKNOWN").trim().toUpperCase(),
-        lat: Number(c.lat),
-        lon: Number(c.lon)
-      }));
+        };
 
       let globeFocusCallback = null;
 
-      function updateVisitorHeader() {
-        const focusLabel = document.getElementById("globe-focus-label");
-        if (!focusLabel) return;
-        const count = visitorCities.length;
-        const padded = String(count).padStart(2, "0");
-        const unit = count === 1 ? "CITY" : "CITIES";
-        const latest = visitorCities[0] ? visitorCities[0].city : "DUBAI";
-        focusLabel.textContent = `[${padded} ${unit}] // LATEST: ${latest}`;
+      function formatRelativeTime(ts) {
+        const num = Number(ts);
+        if (!Number.isFinite(num)) return "just now";
+        const diffSec = Math.max(0, Math.floor((Date.now() - num) / 1000));
+        if (diffSec < 60) return "just now";
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return `${diffMin}m ago`;
+        const diffHr = Math.floor(diffMin / 60);
+        if (diffHr < 24) return `${diffHr}h ago`;
+        const diffDay = Math.floor(diffHr / 24);
+        return `${diffDay}d ago`;
+      }
+
+      function formatLocalHHMM(ts) {
+        const d = new Date(Number(ts));
+        if (Number.isNaN(d.getTime())) return "--:--";
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        return `${hh}:${mm}`;
+      }
+
+      function renderVisitorDashboard() {
+        const t = visitorTelemetry;
+        const total = Number(t.totalVisits) || 0;
+        const today = Number(t.todayVisits) || 0;
+        const countries = Number(t.countryCount) || 0;
+        const citiesCount = Number(t.cityCount) || (Array.isArray(t.cities) ? t.cities.length : 0);
+
+        const totalEl = document.getElementById("stat-total-visits");
+        const todayEl = document.getElementById("stat-today-visits");
+        const countriesEl = document.getElementById("stat-country-count");
+        const citiesEl = document.getElementById("stat-city-count");
+        const latestPlaceEl = document.getElementById("stat-latest-place");
+        const latestMetaEl = document.getElementById("stat-latest-meta");
+
+        if (totalEl) totalEl.textContent = total.toLocaleString();
+        if (todayEl) todayEl.textContent = today.toLocaleString();
+        if (countriesEl) countriesEl.textContent = countries.toLocaleString();
+        if (citiesEl) citiesEl.textContent = citiesCount.toLocaleString();
+
+        const latest = t.latestVisit || (Array.isArray(t.recent) && t.recent[0]) || null;
+        if (latestPlaceEl) {
+          latestPlaceEl.textContent = latest
+            ? `${latest.city || "Unknown"}, ${latest.country || ""}`.replace(/,\s*$/, "")
+            : "—";
+        }
+        if (latestMetaEl) {
+          latestMetaEl.textContent = latest
+            ? `${formatRelativeTime(latest.ts)} · visit #${total.toLocaleString()}`
+            : "waiting for arrival...";
+        }
+
+        // Recent visits (up to 8)
+        const recentList = document.getElementById("recent-visits-list");
+        const recentCountEl = document.getElementById("recent-visits-count");
+        const recentItems = Array.isArray(t.recent) ? t.recent.slice(0, 8) : [];
+        if (recentCountEl) {
+          recentCountEl.textContent = `[${String(recentItems.length).padStart(2, "0")}]`;
+        }
+        if (recentList) {
+          recentList.innerHTML = "";
+          if (recentItems.length === 0) {
+            const li = document.createElement("li");
+            li.className = "recent-visit-row";
+            li.textContent = "No visits logged yet.";
+            recentList.appendChild(li);
+          } else {
+            recentItems.forEach((item) => {
+              const li = document.createElement("li");
+              li.className = "recent-visit-row";
+              const place = `${item.city || "Unknown"}${item.country ? ", " + item.country : ""}`;
+              li.innerHTML = `<span class="recent-visit-time">${escapeHtml(formatLocalHHMM(item.ts))}</span><span class="recent-visit-place">${escapeHtml(place)}</span>`;
+              recentList.appendChild(li);
+            });
+          }
+        }
+
+        // Top countries
+        const countriesList = document.getElementById("top-countries-list");
+        const topCountriesCountEl = document.getElementById("top-countries-count");
+        const topCountries = Array.isArray(t.topCountries) ? t.topCountries.slice(0, 8) : [];
+        if (topCountriesCountEl) {
+          topCountriesCountEl.textContent = `[${String(topCountries.length).padStart(2, "0")}]`;
+        }
+        if (countriesList) {
+          countriesList.innerHTML = "";
+          const maxCount = topCountries.reduce((m, c) => Math.max(m, Number(c.count) || 0), 1);
+          if (topCountries.length === 0) {
+            const li = document.createElement("li");
+            li.className = "top-country-row";
+            li.textContent = "No country data yet.";
+            countriesList.appendChild(li);
+          } else {
+            topCountries.forEach((c) => {
+              const count = Number(c.count) || 0;
+              const pct = Math.max(8, Math.round((count / maxCount) * 100));
+              const li = document.createElement("li");
+              li.className = "top-country-row";
+              li.innerHTML = `
+                <div class="top-country-head">
+                  <span class="top-country-name">${escapeHtml(c.name || "Unknown")}</span>
+                  <span class="top-country-count">${escapeHtml(count.toLocaleString())}</span>
+                </div>
+                <div class="top-country-track"><span class="top-country-bar" style="width:${pct}%"></span></div>
+              `;
+              countriesList.appendChild(li);
+            });
+          }
+        }
       }
 
       async function loadVisitorCities() {
-        updateVisitorHeader();
+        renderVisitorDashboard();
         const endpoint =
           (PROFILE_DATA.visitors && PROFILE_DATA.visitors.endpoint) ||
           "https://spotify-1bit.ananthakr1620.workers.dev/visit";
@@ -911,9 +1092,8 @@
             }
           }
           const data = await res.json();
-          const raw = data && Array.isArray(data.cities) ? data.cities : null;
-          if (raw && raw.length > 0) {
-            const valid = raw
+          if (data && Array.isArray(data.cities)) {
+            const validCities = data.cities
               .filter(
                 (item) =>
                   item &&
@@ -923,21 +1103,47 @@
                   Number.isFinite(Number(item.lon))
               )
               .map((item) => ({
-                city: item.city.trim().toUpperCase().slice(0, 32),
+                city: item.city.trim().slice(0, 40),
+                country: typeof item.country === "string" ? item.country.trim().slice(0, 48) : "",
+                code: typeof item.code === "string" ? item.code.trim().slice(0, 4) : "",
                 lat: Number(item.lat),
-                lon: Number(item.lon)
+                lon: Number(item.lon),
+                count: Math.max(1, Number(item.count) || 1)
               }));
-            if (valid.length > 0) {
-              visitorCities = valid;
-              updateVisitorHeader();
-              if (globeFocusCallback && visitorCities[0]) {
-                globeFocusCallback(visitorCities[0].lat, visitorCities[0].lon);
-              }
+
+            visitorTelemetry = {
+              totalVisits: Number(data.totalVisits) || validCities.length,
+              todayVisits: Number(data.todayVisits) || 0,
+              countryCount: Number(data.countryCount) || 0,
+              cityCount: Number(data.cityCount) || validCities.length,
+              latestVisit: data.latestVisit || null,
+              cities: validCities.length > 0 ? validCities : visitorTelemetry.cities,
+              recent: Array.isArray(data.recent) ? data.recent : [],
+              topCountries: Array.isArray(data.topCountries) ? data.topCountries : []
+            };
+
+            renderVisitorDashboard();
+
+            const focusTarget = findLatestCityCoord(visitorTelemetry);
+            if (globeFocusCallback && focusTarget) {
+              globeFocusCallback(focusTarget.lat, focusTarget.lon);
             }
           }
         } catch (_err) {
-          // Keep fallbackCities gracefully
+          // Keep fallback telemetry gracefully
         }
+      }
+
+      function findLatestCityCoord(telemetry) {
+        const cities = Array.isArray(telemetry.cities) ? telemetry.cities : [];
+        if (cities.length === 0) return null;
+        const lv = telemetry.latestVisit;
+        if (lv && lv.city) {
+          const lvCity = String(lv.city).trim().toLowerCase();
+          const match = cities.find((c) => c.city.toLowerCase() === lvCity);
+          if (match) return match;
+        }
+        return cities[0];
       }
 
       // Approximate simplified continent bounding polygons / ellipses for 1-bit dotted landmasses
@@ -977,22 +1183,21 @@
         const CY = H / 2;
         const R = 136;
 
-        // Precompute gridded sphere dots for crisp 1-bit texture
-        const sphereDots = [];
+        // Precompute dotted-continent sphere points
+        const landDots = [];
         for (let lat = -80; lat <= 80; lat += 6) {
           const latRad = (lat * Math.PI) / 180;
           const circumferenceFactor = Math.max(0.2, Math.cos(latRad));
           const lonStep = Math.round(6 / circumferenceFactor);
           for (let lon = -180; lon < 180; lon += lonStep) {
-            const land = isRoughLand(lat, lon);
-            if (land || (lat % 18 === 0 && lon % 18 === 0)) {
-              sphereDots.push({ lat, lon, land });
+            if (isRoughLand(lat, lon)) {
+              landDots.push({ lat, lon });
             }
           }
         }
 
         // Start centered on latest visitor city
-        const initialCity = visitorCities[0] || { lat: 25.2, lon: 55.27 };
+        const initialCity = findLatestCityCoord(visitorTelemetry) || { lat: 25.2, lon: 55.27 };
         let rotLon = (-initialCity.lon * Math.PI) / 180;
         let rotLat = (initialCity.lat * Math.PI) / 180;
         let targetLon = null;
@@ -1007,10 +1212,10 @@
           targetLat = (lat * Math.PI) / 180;
         };
 
-        // Cache computed CSS theme tokens, refreshing whenever data-theme changes
         let cachedThemeKey = null;
         let cachedSurface = "#141414";
         let cachedText = "#f4f4f0";
+        let cachedMuted = "#b0b0aa";
 
         function getThemeColors() {
           const themeKey = document.documentElement.getAttribute("data-theme") || "dark";
@@ -1018,9 +1223,10 @@
             const cs = getComputedStyle(document.documentElement);
             cachedSurface = cs.getPropertyValue("--surface").trim() || (themeKey === "light" ? "#ffffff" : "#141414");
             cachedText = cs.getPropertyValue("--text").trim() || (themeKey === "light" ? "#111111" : "#f4f4f0");
+            cachedMuted = cs.getPropertyValue("--muted").trim() || (themeKey === "light" ? "#555555" : "#b0b0aa");
             cachedThemeKey = themeKey;
           }
-          return { surfaceColor: cachedSurface, inkColor: cachedText };
+          return { surfaceColor: cachedSurface, inkColor: cachedText, mutedColor: cachedMuted };
         }
 
         function project(latDeg, lonDeg) {
@@ -1031,7 +1237,6 @@
           const y0 = Math.sin(lat);
           const z0 = Math.cos(lat) * Math.cos(lon);
 
-          // Tilt by rotLat around X-axis
           const y1 = y0 * Math.cos(rotLat) - z0 * Math.sin(rotLat);
           const z1 = y0 * Math.sin(rotLat) + z0 * Math.cos(rotLat);
 
@@ -1042,9 +1247,53 @@
           };
         }
 
+        function drawGraticule(gridColor) {
+          ctx.strokeStyle = gridColor;
+          ctx.lineWidth = 0.6;
+
+          // Latitude lines every 30 deg
+          for (let lat = -60; lat <= 60; lat += 30) {
+            ctx.beginPath();
+            let penDown = false;
+            for (let lon = -180; lon <= 180; lon += 6) {
+              const p = project(lat, lon);
+              if (p.z > 0) {
+                if (!penDown) {
+                  ctx.moveTo(p.x, p.y);
+                  penDown = true;
+                } else {
+                  ctx.lineTo(p.x, p.y);
+                }
+              } else {
+                penDown = false;
+              }
+            }
+            ctx.stroke();
+          }
+
+          // Longitude lines every 30 deg
+          for (let lon = -180; lon < 180; lon += 30) {
+            ctx.beginPath();
+            let penDown = false;
+            for (let lat = -84; lat <= 84; lat += 6) {
+              const p = project(lat, lon);
+              if (p.z > 0) {
+                if (!penDown) {
+                  ctx.moveTo(p.x, p.y);
+                  penDown = true;
+                } else {
+                  ctx.lineTo(p.x, p.y);
+                }
+              } else {
+                penDown = false;
+              }
+            }
+            ctx.stroke();
+          }
+        }
+
         function draw() {
           tick++;
-          // Smooth target lerp or gentle idle auto-rotation
           if (targetLon !== null && targetLat !== null) {
             let dLon = targetLon - rotLon;
             while (dLon > Math.PI) dLon -= Math.PI * 2;
@@ -1056,75 +1305,70 @@
               targetLat = null;
             }
           } else if (!isDragging) {
-            rotLon -= 0.0022;
+            rotLon -= 0.002;
           }
 
-          const { surfaceColor, inkColor } = getThemeColors();
+          const { surfaceColor, inkColor, mutedColor } = getThemeColors();
 
           // Clear canvas using active theme surface token
           ctx.fillStyle = surfaceColor;
           ctx.fillRect(0, 0, W, H);
 
+          // Subtle latitude/longitude gridlines
+          ctx.save();
+          ctx.globalAlpha = 0.22;
+          drawGraticule(mutedColor);
+          ctx.restore();
+
           // Outer 1-bit globe ring
           ctx.strokeStyle = inkColor;
-          ctx.lineWidth = 2;
+          ctx.lineWidth = 1.5;
           ctx.beginPath();
           ctx.arc(CX, CY, R, 0, Math.PI * 2);
           ctx.stroke();
 
-          // Corner crosshair ticks
+          // Plot dotted continents (front hemisphere only)
           ctx.fillStyle = inkColor;
-          ctx.fillRect(CX - 1, 10, 2, 10);
-          ctx.fillRect(CX - 1, H - 20, 2, 10);
-          ctx.fillRect(10, CY - 1, 10, 2);
-          ctx.fillRect(W - 20, CY - 1, 10, 2);
-
-          // Plot sphere dots (front hemisphere only)
-          for (let i = 0; i < sphereDots.length; i++) {
-            const d = sphereDots[i];
+          for (let i = 0; i < landDots.length; i++) {
+            const d = landDots[i];
             const p = project(d.lat, d.lon);
             if (p.z > 0) {
-              const size = d.land ? 2 : 1;
-              ctx.fillRect(Math.round(p.x), Math.round(p.y), size, size);
+              ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2);
             }
           }
 
-          // Plot real visitor cities as crisp 4x4 1-bit squares
-          ctx.font = "700 9px 'Space Grotesk', sans-serif";
-          ctx.textBaseline = "middle";
+          // Plot visitor cities with size scaled by visit count + hollow reticle on latestVisit
+          const cities = Array.isArray(visitorTelemetry.cities) ? visitorTelemetry.cities : [];
+          const latestCoord = findLatestCityCoord(visitorTelemetry);
 
-          visitorCities.forEach((entry, idx) => {
+          cities.forEach((entry) => {
             const p = project(entry.lat, entry.lon);
             if (p.z <= 0.05) return;
 
             const px = Math.round(p.x);
             const py = Math.round(p.y);
+            const count = Math.max(1, Number(entry.count) || 1);
+            const isLatest = latestCoord && entry.city === latestCoord.city && entry.lat === latestCoord.lat;
 
-            if (idx === 0) {
-              // Newest arrival: pulsing 1-bit square ring + 4x4 square + uppercase label
-              const pulse = Math.floor(tick / 18) % 2 === 0;
+            if (isLatest) {
+              // Hollow square-in-square target reticle ("you, roughly")
+              const outer = Math.floor(tick / 20) % 2 === 0 ? 12 : 14;
+              const halfOuter = Math.floor(outer / 2);
+              ctx.fillStyle = surfaceColor;
+              ctx.fillRect(px - halfOuter, py - halfOuter, outer, outer);
               ctx.strokeStyle = inkColor;
               ctx.lineWidth = 1.5;
-              ctx.strokeRect(px - 5, py - 5, 10, 10);
-              if (pulse) {
-                ctx.strokeRect(px - 9, py - 9, 18, 18);
-              }
+              ctx.strokeRect(px - halfOuter, py - halfOuter, outer, outer);
               ctx.fillStyle = inkColor;
               ctx.fillRect(px - 2, py - 2, 4, 4);
-
-              const label = entry.city;
-              const tw = ctx.measureText(label).width;
-              const lx = px + 10;
-              const ly = py - 8;
-              ctx.fillStyle = inkColor;
-              ctx.fillRect(lx - 3, ly - 7, tw + 6, 14);
-              ctx.fillStyle = surfaceColor;
-              ctx.fillText(label, lx, ly);
-              ctx.fillStyle = inkColor;
             } else {
-              // Crisp 4x4 1-bit square marker
+              // Sharp 0px-radius square scaled subtly with city.count
+              const size = Math.min(10, Math.max(4, 3 + Math.round(Math.log2(count + 1) * 2)));
+              const half = Math.floor(size / 2);
+              ctx.fillStyle = surfaceColor;
+              ctx.fillRect(px - half - 1, py - half - 1, size + 2, size + 2);
               ctx.fillStyle = inkColor;
-              ctx.fillRect(px - 2, py - 2, 4, 4);
+              ctx.fillRect(px - half, py - half, size, size);
             }
           });
 

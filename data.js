@@ -10,10 +10,25 @@ const PROFILE_DATA = {
   },
   visitors: {
     endpoint: "https://spotify-1bit.ananthakr1620.workers.dev/visit",
-    fallbackCities: [
-      { city: "DUBAI", lat: 25.2, lon: 55.27 },
-      { city: "KOCHI", lat: 9.93, lon: 76.27 }
-    ]
+    fallbackData: {
+      totalVisits: 2,
+      todayVisits: 2,
+      countryCount: 2,
+      cityCount: 2,
+      latestVisit: { city: "Dubai", country: "United Arab Emirates", ts: Date.now() },
+      cities: [
+        { city: "Dubai", country: "United Arab Emirates", code: "AE", lat: 25.2, lon: 55.27, count: 1 },
+        { city: "Kochi", country: "India", code: "IN", lat: 9.93, lon: 76.27, count: 1 }
+      ],
+      recent: [
+        { city: "Dubai", country: "United Arab Emirates", ts: Date.now() },
+        { city: "Kochi", country: "India", ts: Date.now() - 600000 }
+      ],
+      topCountries: [
+        { name: "United Arab Emirates", count: 1 },
+        { name: "India", count: 1 }
+      ]
+    }
   },
   spotify: {
     workerUrl: "https://spotify-1bit.ananthakr1620.workers.dev",

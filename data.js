@@ -8,6 +8,13 @@ const PROFILE_DATA = {
     lat: 25.2048,
     lon: 55.2708
   },
+  visitors: {
+    endpoint: "https://spotify-1bit.ananthakr1620.workers.dev/visit",
+    fallbackCities: [
+      { city: "DUBAI", lat: 25.2, lon: 55.27 },
+      { city: "KOCHI", lat: 9.93, lon: 76.27 }
+    ]
+  },
   spotify: {
     workerUrl: "https://spotify-1bit.ananthakr1620.workers.dev",
     fallbackTrack: {

@@ -1088,8 +1088,8 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 14px;
-  background: var(--paper);
+  padding: 18px 14px 16px;
+  background: var(--surface);
 }
 
 #globe-canvas {
@@ -1101,6 +1101,7 @@ button {
   cursor: grab;
   touch-action: none;
   image-rendering: pixelated;
+  background: var(--surface);
 }
 
 #globe-canvas:active {
@@ -1108,59 +1109,11 @@ button {
 }
 
 .globe-hint {
-  margin-top: 8px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  text-align: center;
-}
-
-.visitor-pings {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  padding: 12px 14px;
-  border-top: var(--border);
-}
-
-@media (min-width: 520px) {
-  .visitor-pings {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.ping-btn {
-  border: var(--border);
-  padding: 6px 8px;
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  background: var(--paper);
-  color: var(--ink);
-  transition: background-color 80ms linear, color 80ms linear;
-}
-
-.ping-btn:hover,
-.ping-btn.is-active {
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.ping-coords {
-  font-size: 9px;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
+  margin: 12px 0 0;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--muted);
-}
-
-.ping-btn:hover .ping-coords,
-.ping-btn.is-active .ping-coords {
-  color: var(--bg);
+  text-align: center;
 }
 
 /* =========================================================

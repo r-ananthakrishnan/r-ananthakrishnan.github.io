@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=6" />
+  <link rel="stylesheet" href="./style.css?v=7" />
 </head>
 <body>
   <div class="site-shell">
@@ -222,14 +222,13 @@
       <section id="view-visitors" class="view-section hidden" data-view="visitors">
         <article class="card">
           <div class="card-header">
-            <span>GLOBAL PING // 1-BIT GLOBE</span>
-            <span id="globe-focus-label">DUBAI [25.20°N, 55.27°E]</span>
+            <span>WHO’S DROPPED BY // 1-BIT GLOBE</span>
+            <span id="globe-focus-label">[02 CITIES] // LATEST: DUBAI</span>
           </div>
           <div class="globe-wrap">
-            <canvas id="globe-canvas" width="340" height="340" aria-label="Interactive draggable 1-bit dotted globe centered on Dubai"></canvas>
-            <div class="globe-hint">DRAG TO ROTATE GLOBE // CLICK A CITY BELOW TO LOCK TARGET</div>
+            <canvas id="globe-canvas" width="340" height="340" aria-label="Interactive draggable 1-bit dotted globe showing visitor cities"></canvas>
+            <p class="globe-hint">Every square is a city someone has visited from. Drag to rotate.</p>
           </div>
-          <div class="visitor-pings" id="visitor-pings"></div>
         </article>
       </section>
 
@@ -282,7 +281,7 @@
     </footer>
   </div>
 
-  <script src="./data.js?v=7"></script>
+  <script src="./data.js?v=8"></script>
   <script>
     (function () {
       "use strict";
@@ -861,18 +860,85 @@
       }
 
       /* =======================================================
-         6. VISITORS VIEW (Interactive Draggable 1-bit Dotted Globe)
+         6. VISITORS VIEW (Live Cloudflare KV 1-bit Dotted Globe)
          ======================================================= */
-      const VISITOR_CITIES = [
-        { name: "DUBAI", tag: "HOME", lat: 25.2048, lon: 55.2708, isHome: true },
-        { name: "KOCHI", tag: "IN", lat: 9.9312, lon: 76.2673 },
-        { name: "RIYADH", tag: "SA", lat: 24.7136, lon: 46.6753 },
-        { name: "LONDON", tag: "UK", lat: 51.5074, lon: -0.1278 },
-        { name: "BERLIN", tag: "DE", lat: 52.52, lon: 13.405 },
-        { name: "SINGAPORE", tag: "SG", lat: 1.3521, lon: 103.8198 },
-        { name: "TOKYO", tag: "JP", lat: 35.6762, lon: 139.6503 },
-        { name: "NEW YORK", tag: "US", lat: 40.7128, lon: -74.006 }
-      ];
+      let visitorCities = (PROFILE_DATA.visitors && Array.isArray(PROFILE_DATA.visitors.fallbackCities)
+        ? PROFILE_DATA.visitors.fallbackCities
+        : [
+            { city: "DUBAI", lat: 25.2, lon: 55.27 },
+            { city: "KOCHI", lat: 9.93, lon: 76.27 }
+          ]
+      ).map((c) => ({
+        city: String(c.city || "UNKNOWN").trim().toUpperCase(),
+        lat: Number(c.lat),
+        lon: Number(c.lon)
+      }));
+
+      let globeFocusCallback = null;
+
+      function updateVisitorHeader() {
+        const focusLabel = document.getElementById("globe-focus-label");
+        if (!focusLabel) return;
+        const count = visitorCities.length;
+        const padded = String(count).padStart(2, "0");
+        const unit = count === 1 ? "CITY" : "CITIES";
+        const latest = visitorCities[0] ? visitorCities[0].city : "DUBAI";
+        focusLabel.textContent = `[${padded} ${unit}] // LATEST: ${latest}`;
+      }
+
+      async function loadVisitorCities() {
+        updateVisitorHeader();
+        const endpoint =
+          (PROFILE_DATA.visitors && PROFILE_DATA.visitors.endpoint) ||
+          "https://spotify-1bit.ananthakr1620.workers.dev/visit";
+
+        let alreadyLogged = false;
+        try {
+          alreadyLogged = sessionStorage.getItem("visit_logged") === "1";
+        } catch (_err) {
+          alreadyLogged = false;
+        }
+
+        try {
+          const method = alreadyLogged ? "GET" : "POST";
+          const res = await fetch(endpoint, { method });
+          if (!res.ok) throw new Error("Visit endpoint failed");
+          if (!alreadyLogged) {
+            try {
+              sessionStorage.setItem("visit_logged", "1");
+            } catch (_err) {
+              // Ignore storage errors
+            }
+          }
+          const data = await res.json();
+          const raw = data && Array.isArray(data.cities) ? data.cities : null;
+          if (raw && raw.length > 0) {
+            const valid = raw
+              .filter(
+                (item) =>
+                  item &&
+                  typeof item.city === "string" &&
+                  item.city.trim().length > 0 &&
+                  Number.isFinite(Number(item.lat)) &&
+                  Number.isFinite(Number(item.lon))
+              )
+              .map((item) => ({
+                city: item.city.trim().toUpperCase().slice(0, 32),
+                lat: Number(item.lat),
+                lon: Number(item.lon)
+              }));
+            if (valid.length > 0) {
+              visitorCities = valid;
+              updateVisitorHeader();
+              if (globeFocusCallback && visitorCities[0]) {
+                globeFocusCallback(visitorCities[0].lat, visitorCities[0].lon);
+              }
+            }
+          }
+        } catch (_err) {
+          // Keep fallbackCities gracefully
+        }
+      }
 
       // Approximate simplified continent bounding polygons / ellipses for 1-bit dotted landmasses
       function isRoughLand(lat, lon) {
@@ -904,8 +970,6 @@
       function initGlobe() {
         const canvas = document.getElementById("globe-canvas");
         const ctx = canvas.getContext("2d");
-        const pingsEl = document.getElementById("visitor-pings");
-        const focusLabel = document.getElementById("globe-focus-label");
 
         const W = canvas.width;
         const H = canvas.height;
@@ -913,7 +977,7 @@
         const CY = H / 2;
         const R = 136;
 
-        // Precompute Fibonacci-like / gridded sphere dots for crisp 1-bit texture
+        // Precompute gridded sphere dots for crisp 1-bit texture
         const sphereDots = [];
         for (let lat = -80; lat <= 80; lat += 6) {
           const latRad = (lat * Math.PI) / 180;
@@ -921,52 +985,43 @@
           const lonStep = Math.round(6 / circumferenceFactor);
           for (let lon = -180; lon < 180; lon += lonStep) {
             const land = isRoughLand(lat, lon);
-            // Include all land dots + sparser ocean graticule dots
             if (land || (lat % 18 === 0 && lon % 18 === 0)) {
               sphereDots.push({ lat, lon, land });
             }
           }
         }
 
-        // Rotation state (radians): start centered on Dubai
-        let rotLon = (-55.2708 * Math.PI) / 180;
-        let rotLat = (25.2048 * Math.PI) / 180;
+        // Start centered on latest visitor city
+        const initialCity = visitorCities[0] || { lat: 25.2, lon: 55.27 };
+        let rotLon = (-initialCity.lon * Math.PI) / 180;
+        let rotLat = (initialCity.lat * Math.PI) / 180;
         let targetLon = null;
         let targetLat = null;
         let isDragging = false;
         let lastX = 0;
         let lastY = 0;
         let tick = 0;
-        let activeCityName = "DUBAI";
 
-        function formatCoords(lat, lon) {
-          const ns = lat >= 0 ? "N" : "S";
-          const ew = lon >= 0 ? "E" : "W";
-          return `${Math.abs(lat).toFixed(2)}°${ns}, ${Math.abs(lon).toFixed(2)}°${ew}`;
+        globeFocusCallback = (lat, lon) => {
+          targetLon = (-lon * Math.PI) / 180;
+          targetLat = (lat * Math.PI) / 180;
+        };
+
+        // Cache computed CSS theme tokens, refreshing whenever data-theme changes
+        let cachedThemeKey = null;
+        let cachedSurface = "#141414";
+        let cachedText = "#f4f4f0";
+
+        function getThemeColors() {
+          const themeKey = document.documentElement.getAttribute("data-theme") || "dark";
+          if (themeKey !== cachedThemeKey) {
+            const cs = getComputedStyle(document.documentElement);
+            cachedSurface = cs.getPropertyValue("--surface").trim() || (themeKey === "light" ? "#ffffff" : "#141414");
+            cachedText = cs.getPropertyValue("--text").trim() || (themeKey === "light" ? "#111111" : "#f4f4f0");
+            cachedThemeKey = themeKey;
+          }
+          return { surfaceColor: cachedSurface, inkColor: cachedText };
         }
-
-        function renderPingButtons() {
-          pingsEl.innerHTML = "";
-          VISITOR_CITIES.forEach((city) => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = `ping-btn ${city.name === activeCityName ? "is-active" : ""}`;
-            btn.innerHTML = `
-              <span>${city.name} [${city.tag}]</span>
-              <span class="ping-coords">${formatCoords(city.lat, city.lon)}</span>
-            `;
-            btn.addEventListener("click", () => {
-              activeCityName = city.name;
-              targetLon = (-city.lon * Math.PI) / 180;
-              targetLat = (city.lat * Math.PI) / 180;
-              focusLabel.textContent = `${city.name} [${formatCoords(city.lat, city.lon)}]`;
-              renderPingButtons();
-            });
-            pingsEl.appendChild(btn);
-          });
-        }
-
-        renderPingButtons();
 
         function project(latDeg, lonDeg) {
           const lat = (latDeg * Math.PI) / 180;
@@ -1004,13 +1059,10 @@
             rotLon -= 0.0022;
           }
 
-          // Theme-aware 1-bit palette
-          const isLight = document.documentElement.getAttribute("data-theme") === "light";
-          const paperColor = isLight ? "#ffffff" : "#141414";
-          const inkColor = isLight ? "#111111" : "#f4f4f0";
+          const { surfaceColor, inkColor } = getThemeColors();
 
-          // Clear canvas
-          ctx.fillStyle = paperColor;
+          // Clear canvas using active theme surface token
+          ctx.fillStyle = surfaceColor;
           ctx.fillRect(0, 0, W, H);
 
           // Outer 1-bit globe ring
@@ -1037,56 +1089,42 @@
             }
           }
 
-          // Plot city pings
+          // Plot real visitor cities as crisp 4x4 1-bit squares
           ctx.font = "700 9px 'Space Grotesk', sans-serif";
           ctx.textBaseline = "middle";
 
-          VISITOR_CITIES.forEach((city) => {
-            const p = project(city.lat, city.lon);
+          visitorCities.forEach((entry, idx) => {
+            const p = project(entry.lat, entry.lon);
             if (p.z <= 0.05) return;
 
             const px = Math.round(p.x);
             const py = Math.round(p.y);
 
-            if (city.isHome) {
-              // Pulsing 1-bit crosshair ring for Dubai
+            if (idx === 0) {
+              // Newest arrival: pulsing 1-bit square ring + 4x4 square + uppercase label
               const pulse = Math.floor(tick / 18) % 2 === 0;
               ctx.strokeStyle = inkColor;
-              ctx.lineWidth = 2;
-              ctx.strokeRect(px - 6, py - 6, 12, 12);
+              ctx.lineWidth = 1.5;
+              ctx.strokeRect(px - 5, py - 5, 10, 10);
               if (pulse) {
-                ctx.strokeRect(px - 10, py - 10, 20, 20);
+                ctx.strokeRect(px - 9, py - 9, 18, 18);
               }
               ctx.fillStyle = inkColor;
               ctx.fillRect(px - 2, py - 2, 4, 4);
 
-              // Label pill (inverted box)
-              const label = "DUBAI [HOME]";
+              const label = entry.city;
               const tw = ctx.measureText(label).width;
               const lx = px + 10;
               const ly = py - 8;
               ctx.fillStyle = inkColor;
               ctx.fillRect(lx - 3, ly - 7, tw + 6, 14);
-              ctx.fillStyle = paperColor;
+              ctx.fillStyle = surfaceColor;
               ctx.fillText(label, lx, ly);
               ctx.fillStyle = inkColor;
             } else {
-              // Crisp 1-bit square marker
-              ctx.fillStyle = paperColor;
-              ctx.fillRect(px - 4, py - 4, 8, 8);
-              ctx.strokeStyle = inkColor;
-              ctx.lineWidth = 1.5;
-              ctx.strokeRect(px - 4, py - 4, 8, 8);
+              // Crisp 4x4 1-bit square marker
               ctx.fillStyle = inkColor;
-              ctx.fillRect(px - 1, py - 1, 2, 2);
-
-              const lx = px + 7;
-              const ly = py;
-              const tw = ctx.measureText(city.name).width;
-              ctx.fillStyle = paperColor;
-              ctx.fillRect(lx - 2, ly - 6, tw + 4, 12);
-              ctx.fillStyle = inkColor;
-              ctx.fillText(city.name, lx, ly);
+              ctx.fillRect(px - 2, py - 2, 4, 4);
             }
           });
 
@@ -1261,6 +1299,7 @@
         fetchWeather();
         fetchSpotifyNowPlaying();
         fetchTopGenres();
+        loadVisitorCities();
       }
 
       init();

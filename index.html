@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=4" />
+  <link rel="stylesheet" href="./style.css?v=5" />
 </head>
 <body>
   <div class="site-shell">
@@ -117,7 +117,7 @@
         <!-- NOW // Card -->
         <article class="card">
           <div class="card-header">
-            <span>NOW //</span>
+            <span class="header-with-icon" id="now-heading">NOW //</span>
             <span id="weather-badge">DUBAI: --°C</span>
           </div>
           <ul class="now-list" id="now-list"></ul>
@@ -274,7 +274,7 @@
     </footer>
   </div>
 
-  <script src="./data.js?v=3"></script>
+  <script src="./data.js?v=5"></script>
   <script>
     (function () {
       "use strict";
@@ -354,20 +354,34 @@
         document.getElementById("hero-headline").textContent = PROFILE_DATA.headline;
         document.getElementById("hero-bio").textContent = PROFILE_DATA.bio;
 
-        // NOW // list
+        // NOW // header + list with 1-bit icons
+        const nowTitleEl = document.getElementById("now-heading");
+        if (nowTitleEl) {
+          nowTitleEl.innerHTML = `${ICONS.pulse}<span>NOW //</span>`;
+        }
+
+        const nowIconMap = {
+          FROM: ICONS.pin,
+          WORK: ICONS.briefcase,
+          BUILDING: ICONS.code,
+          CERTIFIED: ICONS.shieldCheck,
+          FITNESS: ICONS.zap
+        };
+
         const nowList = document.getElementById("now-list");
         nowList.innerHTML = "";
         Object.entries(PROFILE_DATA.now).forEach(([key, val]) => {
           const li = document.createElement("li");
           li.className = "now-row";
-          li.innerHTML = `<span class="now-key">${escapeHtml(key)}</span><span class="now-val">${escapeHtml(val)}</span>`;
+          const rowIcon = nowIconMap[key] || "";
+          li.innerHTML = `<span class="now-key">${rowIcon}<span>${escapeHtml(key)}</span></span><span class="now-val">${escapeHtml(val)}</span>`;
           nowList.appendChild(li);
         });
 
         // Spotify fallback + icons + rotation
         const nowHeading = document.getElementById("now-playing-heading");
         if (nowHeading) {
-          nowHeading.innerHTML = `${ICONS.music}<span>NOW PLAYING</span>`;
+          nowHeading.innerHTML = `${ICONS.spotify}<span>NOW PLAYING</span>`;
         }
         const playIconEl = document.getElementById("spotify-play-icon");
         if (playIconEl) {

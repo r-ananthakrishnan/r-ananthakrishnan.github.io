@@ -143,26 +143,29 @@ const PROFILE_DATA = {
     {
       title: "Revit MCP",
       subtitle: "AI-driven sheet annotation, view setup & parameter QA across Revit 2024–2027",
-      detail: "Model Context Protocol bridge connecting Claude Pro with Revit 2024–2027 for automated view generation, tagging, and BEP/MIDP compliance checks.",
-      problem: "Manual view setup, sheet tagging, and BEP/MIDP parameter audits consume hours per submission cycle across multi-tower MEP models.",
-      stack: "Model Context Protocol (MCP) + C#/.NET Revit API (2024–2027) + Claude tool bridge",
-      outcome: "Cuts repetitive view generation and parameter QA checks from hours to minutes with repeatable compliance logs."
+      bullets: [
+        "Model Context Protocol (MCP) bridge linking Claude with C#/.NET Revit API across Revit 2024–2027.",
+        "Automates view setup, sheet tagging, and BEP/MIDP parameter compliance checks across multi-tower MEP models.",
+        "Cuts repetitive sheet production and pre-submission QA cycles from hours to minutes."
+      ]
     },
     {
       title: "Revit Claude Skills",
       subtitle: "Structured BIM coordination & QA/QC skill modules for AI agents",
-      detail: "Reusable instruction sets and validation rules for HVAC, plumbing, and electrical sheet production and model health audits.",
-      problem: "Generic AI prompts miss discipline-specific HVAC, plumbing, and electrical QA rules and UAE/GCC authority standards.",
-      stack: "Structured Markdown skill modules + deterministic BIM QA/QC checklists + ISO 19650 naming rules",
-      outcome: "Standardizes model health audits and sheet production checks across coordinators with consistent, auditable output."
+      bullets: [
+        "Structured Markdown skill modules tailored for HVAC, plumbing, drainage, and electrical BIM workflows.",
+        "Enforces ISO 19650 naming conventions and UAE/GCC authority submission standards deterministically.",
+        "Standardizes model health audits and QA/QC checks across BIM coordinators."
+      ]
     },
     {
       title: "Revit & Navisworks Plugins",
       subtitle: "Custom C#/.NET (Framework 4.8 to .NET 10) workflow utilities",
-      detail: "Multi-version add-ins for batch PDF/DWG exporting, shared parameter management, and Navisworks 2024–2027 clash coordination.",
-      problem: "Batch PDF/DWG exporting, shared parameter syncing, and clash reporting across Revit & Navisworks 2024–2027 require repetitive manual runs.",
-      stack: "C# / .NET Framework 4.8 → .NET 10 multi-target add-ins + Python reporting utilities",
-      outcome: "Eliminates manual batch export errors and keeps shared parameter schemas synchronized across 4 Revit/Navisworks versions."
+      bullets: [
+        "Custom C# / .NET Framework 4.8 to .NET 10 multi-target add-ins and Python reporting utilities.",
+        "Automates batch PDF/DWG exports, shared parameter syncing, and Navisworks clash reporting.",
+        "Maintains consistent schema and deliverable formatting across Revit & Navisworks 2024–2027."
+      ]
     }
   ],
   hobbies: [

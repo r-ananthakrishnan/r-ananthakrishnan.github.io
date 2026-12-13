@@ -516,7 +516,7 @@ function renderChapters() {
 }
 
 /* =======================================================
-   4. LAB VIEW (Expandable Workflow Proof Drawers)
+   4. LAB VIEW (Clickable Bullet Drawers)
    ======================================================= */
 function renderLab() {
   const list = document.getElementById("lab-list");
@@ -525,38 +525,38 @@ function renderLab() {
   PROFILE_DATA.lab.forEach((item, idx) => {
     const article = document.createElement("article");
     article.className = "lab-card";
+    const bullets = Array.isArray(item.bullets) ? item.bullets : [];
+    const bulletsHtml = bullets
+      .map((b) => `<li>${escapeHtml(b)}</li>`)
+      .join("");
 
     article.innerHTML = `
-      <div class="lab-card-body">
+      <div class="lab-trigger" role="button" tabindex="0" aria-expanded="false">
         <div class="lab-head">
           <span class="lab-title">${String(idx + 1).padStart(2, "0")} // ${escapeHtml(item.title)}</span>
           <span class="lab-subtitle">${escapeHtml(item.subtitle)}</span>
         </div>
-        <button type="button" class="lab-proof-btn" aria-expanded="false">[ + ARCHITECTURE / OUTCOME ]</button>
+        <span class="lab-toggle-badge" aria-hidden="true">[ + ]</span>
       </div>
       <div class="lab-detail">
-        <div class="lab-proof-grid">
-          <div class="lab-proof-row">
-            <span class="lab-proof-key">PROBLEM</span>
-            <span class="lab-proof-val">${escapeHtml(item.problem || item.detail)}</span>
-          </div>
-          <div class="lab-proof-row">
-            <span class="lab-proof-key">STACK / PIPELINE</span>
-            <span class="lab-proof-val">${escapeHtml(item.stack || "")}</span>
-          </div>
-          <div class="lab-proof-row">
-            <span class="lab-proof-key">OUTCOME</span>
-            <span class="lab-proof-val">${escapeHtml(item.outcome || item.detail)}</span>
-          </div>
-        </div>
+        <ul class="lab-bullets">${bulletsHtml}</ul>
       </div>
     `;
 
-    const trigger = article.querySelector(".lab-proof-btn");
-    trigger.addEventListener("click", () => {
+    const trigger = article.querySelector(".lab-trigger");
+    const badge = article.querySelector(".lab-toggle-badge");
+    const toggle = (e) => {
+      if (e) e.preventDefault();
       const nowOpen = article.classList.toggle("is-open");
       trigger.setAttribute("aria-expanded", nowOpen ? "true" : "false");
-      trigger.textContent = nowOpen ? "[ - ARCHITECTURE / OUTCOME ]" : "[ + ARCHITECTURE / OUTCOME ]";
+      badge.textContent = nowOpen ? "[ - ]" : "[ + ]";
+    };
+
+    trigger.addEventListener("click", toggle);
+    trigger.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+        toggle(e);
+      }
     });
 
     list.appendChild(article);

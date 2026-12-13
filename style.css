@@ -1169,17 +1169,36 @@ main,
   background: var(--surface);
 }
 
-.lab-card-body {
+.lab-trigger {
+  width: 100%;
   padding: 14px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
   display: flex;
-  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
   gap: 12px;
+  transition: background-color 80ms linear, color 80ms linear;
+}
+
+.lab-trigger:hover,
+.lab-card.is-open .lab-trigger {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.lab-trigger:hover .lab-subtitle,
+.lab-card.is-open .lab-trigger .lab-subtitle {
+  color: var(--bg);
 }
 
 .lab-head {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 .lab-title {
@@ -1195,36 +1214,20 @@ main,
   color: var(--muted);
 }
 
-.lab-proof-btn {
-  align-self: flex-start;
-  padding: 5px 9px;
-  border: 1.5px solid var(--border-color);
-  background: var(--bg);
-  color: var(--text);
-  font-size: 10px;
+.lab-toggle-badge {
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding-top: 2px;
   font-variant-numeric: tabular-nums;
-  transition: background-color 80ms linear, color 80ms linear, transform 60ms linear;
-}
-
-.lab-proof-btn:hover,
-.lab-card.is-open .lab-proof-btn {
-  background: var(--text);
-  color: var(--bg);
-}
-
-.lab-proof-btn:active {
-  transform: translate(1px, 1px);
 }
 
 .lab-detail {
   display: none;
-  padding: 14px;
+  padding: 12px 14px;
   border-top: 1px solid var(--border-color);
-  font-size: 12px;
-  line-height: 1.55;
   background: var(--surface-alt);
   color: var(--text);
 }
@@ -1233,37 +1236,27 @@ main,
   display: block;
 }
 
-.lab-proof-grid {
+.lab-bullets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
-.lab-proof-row {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 3px;
-}
-
-@media (min-width: 520px) {
-  .lab-proof-row {
-    grid-template-columns: 128px 1fr;
-    gap: 12px;
-    align-items: baseline;
-  }
-}
-
-.lab-proof-key {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.lab-proof-val {
+.lab-bullets li {
+  position: relative;
+  padding-left: 16px;
   font-size: 12px;
   line-height: 1.5;
+}
+
+.lab-bullets li::before {
+  content: ">";
+  position: absolute;
+  left: 0;
+  font-weight: 800;
 }
 
 /* =========================================================

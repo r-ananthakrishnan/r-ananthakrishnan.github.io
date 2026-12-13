@@ -1603,7 +1603,7 @@ main,
 
 @media (min-width: 520px) {
   .cv-meta-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -1752,4 +1752,11 @@ main,
   background: var(--ink);
   color: var(--paper);
   text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blink-square,
+  .eq-bars.is-live .eq-bar {
+    animation: none;
+  }
 }

@@ -166,7 +166,6 @@ const PROFILE_DATA = {
   ],
   cv: {
     pdfPath: "./R_Ananthakrishnan_MEP_BIM_CV.pdf",
-    phone: "+971 50 667 9654",
     email: "rananthakrishnan98@gmail.com",
     location: "Dubai, UAE",
     summary: "Mechanical Engineering graduate and MEP BIM Coordinator with 4.5+ years of GCC/UAE AEC experience delivering multi-disciplinary HVAC, plumbing, drainage, fire fighting, and infrastructure models (LOD 300–500), ISO 19650 CDE management, and custom Revit/Navisworks workflow automation.",

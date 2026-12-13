@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.scdn.co; connect-src 'self' https://spotify-1bit.ananthakr1620.workers.dev https://api.open-meteo.com; frame-src https://open.spotify.com; object-src 'none'; base-uri 'self';" />
   <title>R ANANTHAKRISHNAN — MEP BIM &amp; AUTOMATION</title>
   <meta name="description" content="R Ananthakrishnan — Mechanical Engineer, MEP BIM Lead/Coordinator, and AEC automation builder in Dubai." />
   <meta property="og:title" content="R Ananthakrishnan — MEP BIM &amp; Automation" />
@@ -27,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=12" />
+  <link rel="stylesheet" href="./style.css?v=13" />
 </head>
 <body>
   <canvas id="seasonal-canvas" aria-hidden="true"></canvas>
@@ -392,7 +393,7 @@
   </div>
 
   <script src="./land-data.js?v=1"></script>
-  <script src="./data.js?v=15"></script>
+  <script src="./data.js?v=16"></script>
   <script>
     (function () {
       "use strict";
@@ -1412,20 +1413,17 @@
         document.getElementById("cv-header-name").textContent = PROFILE_DATA.name;
         document.getElementById("cv-summary").textContent = cv.summary;
 
-        // Meta grid
+        // Meta grid (location + public email only — no phone PII)
         const metaGrid = document.getElementById("cv-meta-grid");
+        const safeMailHref = sanitizeHref(`mailto:${cv.email}`, false) || "#";
         metaGrid.innerHTML = `
           <div class="cv-meta-item">
             <span class="cv-meta-label">LOCATION</span>
             <span class="cv-meta-val">${escapeHtml(cv.location)}</span>
           </div>
           <div class="cv-meta-item">
-            <span class="cv-meta-label">PHONE</span>
-            <a class="cv-meta-val" href="tel:${escapeAttr(cv.phone.replace(/\s+/g, ""))}">${escapeHtml(cv.phone)}</a>
-          </div>
-          <div class="cv-meta-item">
             <span class="cv-meta-label">EMAIL</span>
-            <a class="cv-meta-val" href="mailto:${escapeAttr(cv.email)}">${escapeHtml(cv.email)}</a>
+            <a class="cv-meta-val" href="${escapeAttr(safeMailHref)}">${escapeHtml(cv.email)}</a>
           </div>
         `;
 

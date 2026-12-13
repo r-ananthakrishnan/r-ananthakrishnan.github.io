@@ -84,34 +84,59 @@ const PROFILE_DATA = {
   ],
   chapters: [
     {
+      badge: "2016–2020",
       period: "2016 – 2020",
       title: "B.Tech in Mechanical Engineering",
       org: "Saintgits College of Engineering, Kottayam",
-      summary: "Bachelor of Technology in Mechanical Engineering with foundations in thermodynamics, HVAC fundamentals, and mechanical systems design."
+      summary: "Undergraduate engineering foundation in thermodynamics, fluid mechanics, HVAC systems, and CAD fundamentals.",
+      highlights: [
+        "Core mechanical engineering coursework in thermodynamics, heat transfer, fluid mechanics, and HVAC systems.",
+        "Engineering drawing, 3D CAD fundamentals, and applied project work."
+      ]
     },
     {
+      badge: "2021–2022",
       period: "2021 – 2022",
       title: "Post Graduate Diploma in Mechanical BIM",
       org: "CADBIM",
-      summary: "Specialized post-graduate training in MEP & Mechanical BIM modeling, coordination workflows, and Autodesk Revit standards."
+      summary: "Specialized post-graduate training in MEP & Mechanical BIM modeling, coordination workflows, and Autodesk Revit standards.",
+      highlights: [
+        "Hands-on Autodesk Revit MEP modeling across HVAC, plumbing, drainage, and fire fighting systems.",
+        "Multidisciplinary clash detection, shop drawing extraction, and BIM execution workflows."
+      ]
     },
     {
+      badge: "2022–2023",
       period: "Feb 2022 – May 2023",
       title: "BIM Modeler (MEP)",
       org: "Commandtech CAD & IT Pvt. Ltd.",
-      summary: "LOD 300–400 HVAC, plumbing & electrical modeling for NEOM Community Advanced Health Center, Shura & Sheybarah Islands, and Medore Residential Tower."
+      summary: "Delivered LOD 300–400 HVAC, plumbing, and electrical modeling for NEOM Community Advanced Health Center, Shura & Sheybarah Islands, and Medore Residential Tower.",
+      highlights: [
+        "NEOM Community Advanced Health Center — LOD 300–400 mechanical and plumbing systems modeling.",
+        "Shura & Sheybarah Islands and Medore Residential Tower — multidisciplinary MEP fabrication-ready models and sheet production."
+      ]
     },
     {
+      badge: "2023–2025",
       period: "Aug 2023 – Jan 2025",
       title: "BIM Coordinator",
       org: "Al-Khoory Solutions, Dubai",
-      summary: "ISO 19650 BIM 360 CDE management, Navisworks clash resolution & shop drawings (St. Regis Residences, Peninsula by Select Group, Seven City JLT, Emaar Golf Grand)."
+      summary: "Managed ISO 19650 BIM 360 CDE workflows, multidisciplinary Navisworks clash resolution, and construction shop drawings across St. Regis Residences, Peninsula by Select Group, Seven City JLT, and Emaar Golf Grand.",
+      highlights: [
+        "ISO 19650 BIM 360 / ACC Common Data Environment management and federated model QA/QC.",
+        "Navisworks clash resolution & construction shop drawings for St. Regis Residences, Peninsula by Select Group, Seven City JLT, and Emaar Golf Grand."
+      ]
     },
     {
+      badge: "2025–NOW",
       period: "Jan 2025 – Present",
       title: "MEP BIM Lead / Coordinator",
       org: "ProBIM Architectural Prospective Drawings Services LLC, Dubai",
-      summary: "Leading multi-project MEP coordination (Velodrome, Masdar City M19B, Eywa Tower, MJL Phase 07, Nobu, Al Fahid Islands) & internal BIM automation."
+      summary: "Leading multi-project MEP coordination across construction-stage developments (Velodrome, Masdar City M19B, Eywa Tower, MJL Phase 07, Nobu, Al Fahid Islands) and building internal Revit 2024–2027 & AI automation tools.",
+      highlights: [
+        "Leading construction-stage MEP coordination across Velodrome, Masdar City M19B, Eywa Tower, MJL Phase 07, Nobu, and Al Fahid Islands.",
+        "Building internal Revit 2024–2027 C#/.NET plugins, Python QA tools, and AI/MCP automation pipelines."
+      ]
     }
   ],
   lab: [

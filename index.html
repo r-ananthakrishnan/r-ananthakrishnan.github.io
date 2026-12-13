@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=11" />
+  <link rel="stylesheet" href="./style.css?v=12" />
 </head>
 <body>
   <canvas id="seasonal-canvas" aria-hidden="true"></canvas>
@@ -133,6 +133,91 @@
           <ul class="now-list" id="now-list"></ul>
         </article>
 
+        <!-- LINKS & DOSSIER -->
+        <div>
+          <h2 class="section-label">
+            <span>LINKS &amp; DOSSIER</span>
+            <span>[04]</span>
+          </h2>
+          <div class="links-grid" id="links-grid"></div>
+        </div>
+
+        <!-- TIMELINE (2016 -> NOW) + UP CLOSE -->
+        <article class="card">
+          <div class="card-header">
+            <span>TIMELINE</span>
+            <span>2016 &rarr; NOW</span>
+          </div>
+          <div class="timeline-box">
+            <div class="timeline-axis" aria-hidden="true">
+              <span>2016</span>
+              <span>2018</span>
+              <span>2020</span>
+              <span>2022</span>
+              <span>2024</span>
+              <span>NOW</span>
+            </div>
+            <div class="timeline-rows" id="timeline-rows"></div>
+          </div>
+          <div class="up-close-box" id="up-close-box" aria-live="polite">
+            <div class="up-close-label">UP CLOSE // HOVER OR TAP A BAR</div>
+            <div class="up-close-title" id="up-close-title"></div>
+            <div class="up-close-meta" id="up-close-meta"></div>
+            <p class="up-close-summary" id="up-close-summary"></p>
+          </div>
+        </article>
+
+        <!-- 4-ROW DIRECTORY INDEX -->
+        <nav class="directory-index" aria-label="Site Directory">
+          <a href="#chapters" class="directory-row" data-dir-route="chapters">
+            <span class="directory-title">CHAPTERS</span>
+            <span class="directory-sub">where I’ve been &rarr;</span>
+          </a>
+          <a href="#lab" class="directory-row" data-dir-route="lab">
+            <span class="directory-title">LAB</span>
+            <span class="directory-sub">BIM automation &amp; AEC tools &rarr;</span>
+          </a>
+          <a href="#hobbies" class="directory-row" data-dir-route="hobbies">
+            <span class="directory-title">HOBBIES</span>
+            <span class="directory-sub">off the clock &amp; rotation &rarr;</span>
+          </a>
+          <a href="#visitors" class="directory-row" data-dir-route="visitors">
+            <span class="directory-title">VISITORS</span>
+            <span class="directory-sub">who’s dropped by &rarr;</span>
+          </a>
+        </nav>
+      </section>
+
+      <!-- ==================== VIEW: CHAPTERS ==================== -->
+      <section id="view-chapters" class="view-section hidden" data-view="chapters">
+        <div class="chapters-intro">
+          <div class="visitors-kicker">&#9632; CHAPTERS</div>
+          <h1 class="visitors-heading">Chapters</h1>
+          <p class="visitors-subtitle">The big stretches so far, newest first.</p>
+        </div>
+
+        <div class="chapters-log" id="chapters-log"></div>
+      </section>
+
+      <!-- ==================== VIEW: LAB ==================== -->
+      <section id="view-lab" class="view-section hidden" data-view="lab">
+        <article class="card">
+          <div class="card-header">
+            <span>BIM AUTOMATION LAB</span>
+            <span>[03 MODULES]</span>
+          </div>
+          <div class="card-body">
+            Custom tools, MCP bridges, and agent workflows built to eliminate repetitive QA, parameter auditing, and sheet production in Revit &amp; Navisworks. Select any module to expand technical notes.
+          </div>
+        </article>
+
+        <div class="lab-list" id="lab-list"></div>
+      </section>
+
+      <!-- ==================== VIEW: HOBBIES ==================== -->
+      <section id="view-hobbies" class="view-section hidden" data-view="hobbies">
+        <div class="hobbies-grid" id="hobbies-grid"></div>
+
         <!-- NOW PLAYING + 5 IN ROTATION -->
         <article class="card">
           <div class="card-header">
@@ -160,64 +245,6 @@
           </div>
           <ul class="rotation-list" id="rotation-list"></ul>
         </article>
-
-        <!-- LINKS & DOSSIER -->
-        <div>
-          <h2 class="section-label">
-            <span>LINKS &amp; DOSSIER</span>
-            <span>[04]</span>
-          </h2>
-          <div class="links-grid" id="links-grid"></div>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW: CHAPTERS ==================== -->
-      <section id="view-chapters" class="view-section hidden" data-view="chapters">
-        <article class="card">
-          <div class="card-header">
-            <span>CAREER &amp; EDUCATION TIMELINE</span>
-            <span>2016 — 2026</span>
-          </div>
-          <div class="timeline-box">
-            <div class="timeline-axis" aria-hidden="true">
-              <span>2016</span>
-              <span>2018</span>
-              <span>2020</span>
-              <span>2022</span>
-              <span>2024</span>
-              <span>2026</span>
-            </div>
-            <div class="timeline-rows" id="timeline-rows"></div>
-          </div>
-        </article>
-
-        <div>
-          <h2 class="section-label">
-            <span>CHAPTER DETAILS</span>
-            <span>CLICK TO HIGHLIGHT</span>
-          </h2>
-          <div class="chapter-cards" id="chapter-cards"></div>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW: LAB ==================== -->
-      <section id="view-lab" class="view-section hidden" data-view="lab">
-        <article class="card">
-          <div class="card-header">
-            <span>BIM AUTOMATION LAB</span>
-            <span>[03 MODULES]</span>
-          </div>
-          <div class="card-body">
-            Custom tools, MCP bridges, and agent workflows built to eliminate repetitive QA, parameter auditing, and sheet production in Revit &amp; Navisworks. Select any module to expand technical notes.
-          </div>
-        </article>
-
-        <div class="lab-list" id="lab-list"></div>
-      </section>
-
-      <!-- ==================== VIEW: HOBBIES ==================== -->
-      <section id="view-hobbies" class="view-section hidden" data-view="hobbies">
-        <div class="hobbies-grid" id="hobbies-grid"></div>
       </section>
 
       <!-- ==================== VIEW: VISITORS ==================== -->
@@ -359,7 +386,7 @@
   </div>
 
   <script src="./land-data.js?v=1"></script>
-  <script src="./data.js?v=14"></script>
+  <script src="./data.js?v=15"></script>
   <script>
     (function () {
       "use strict";
@@ -770,77 +797,106 @@
 
       function renderChapters() {
         const rowsEl = document.getElementById("timeline-rows");
-        const cardsEl = document.getElementById("chapter-cards");
-        rowsEl.innerHTML = "";
-        cardsEl.innerHTML = "";
+        const logEl = document.getElementById("chapters-log");
+        const upCloseTitle = document.getElementById("up-close-title");
+        const upCloseMeta = document.getElementById("up-close-meta");
+        const upCloseSummary = document.getElementById("up-close-summary");
+
+        if (rowsEl) rowsEl.innerHTML = "";
+        if (logEl) logEl.innerHTML = "";
 
         const MIN_YEAR = 2016;
         const MAX_YEAR = 2027;
         const SPAN = MAX_YEAR - MIN_YEAR;
 
+        // 1. ABOUT tab interactive horizontal timeline (oldest -> newest)
         PROFILE_DATA.chapters.forEach((ch, idx) => {
           const { start, end } = parsePeriodRange(ch.period);
           const leftPct = Math.max(0, ((start - MIN_YEAR) / SPAN) * 100);
           const widthPct = Math.max(6, Math.min(100 - leftPct, ((end - start) / SPAN) * 100));
 
-          // Timeline row
-          const row = document.createElement("div");
-          row.className = "timeline-row";
-          row.innerHTML = `
-            <div class="timeline-row-label">
-              <span>${String(idx + 1).padStart(2, "0")} // ${escapeHtml(ch.title)}</span>
-              <span>${escapeHtml(ch.period)}</span>
-            </div>
-            <div class="timeline-track">
-              <button
-                type="button"
-                class="timeline-bar ${idx === selectedChapterIdx ? "is-selected" : ""}"
-                data-chapter-bar="${idx}"
-                style="left:${leftPct.toFixed(2)}%; width:${widthPct.toFixed(2)}%;"
-                aria-label="Select ${escapeAttr(ch.title)} (${escapeAttr(ch.period)})"
-              ></button>
-            </div>
-          `;
-          rowsEl.appendChild(row);
-
-          // Detail card
-          const cardBtn = document.createElement("button");
-          cardBtn.type = "button";
-          cardBtn.className = `chapter-card ${idx === selectedChapterIdx ? "is-selected" : ""}`;
-          cardBtn.dataset.chapterCard = String(idx);
-          cardBtn.innerHTML = `
-            <div class="chapter-top">
-              <h3 class="chapter-title">${escapeHtml(ch.title)}</h3>
-              <span class="chapter-period">${escapeHtml(ch.period)}</span>
-            </div>
-            <p class="chapter-org">${escapeHtml(ch.org)}</p>
-            <p class="chapter-summary">${escapeHtml(ch.summary)}</p>
-          `;
-          cardsEl.appendChild(cardBtn);
+          if (rowsEl) {
+            const row = document.createElement("div");
+            row.className = "timeline-row";
+            row.innerHTML = `
+              <div class="timeline-row-label">
+                <span>${String(idx + 1).padStart(2, "0")} // ${escapeHtml(ch.title)}</span>
+                <span>${escapeHtml(ch.period)}</span>
+              </div>
+              <div class="timeline-track">
+                <button
+                  type="button"
+                  class="timeline-bar ${idx === selectedChapterIdx ? "is-selected" : ""}"
+                  data-chapter-bar="${idx}"
+                  style="left:${leftPct.toFixed(2)}%; width:${widthPct.toFixed(2)}%;"
+                  aria-label="Inspect ${escapeAttr(ch.title)} (${escapeAttr(ch.period)})"
+                ></button>
+              </div>
+            `;
+            rowsEl.appendChild(row);
+          }
         });
 
-        function selectChapter(idx, scrollToCard) {
+        function updateUpClose(idx) {
+          const ch = PROFILE_DATA.chapters[idx];
+          if (!ch) return;
           selectedChapterIdx = idx;
           document.querySelectorAll("[data-chapter-bar]").forEach((el) => {
             el.classList.toggle("is-selected", Number(el.dataset.chapterBar) === idx);
           });
-          document.querySelectorAll("[data-chapter-card]").forEach((el) => {
-            const match = Number(el.dataset.chapterCard) === idx;
-            el.classList.toggle("is-selected", match);
-            if (match && scrollToCard) {
-              el.scrollIntoView({ behavior: "smooth", block: "nearest" });
-            }
+          if (upCloseTitle) upCloseTitle.textContent = ch.title;
+          if (upCloseMeta) upCloseMeta.textContent = `${ch.period.toUpperCase()} // ${ch.org}`;
+          if (upCloseSummary) upCloseSummary.textContent = ch.summary;
+        }
+
+        updateUpClose(selectedChapterIdx);
+
+        if (rowsEl) {
+          rowsEl.addEventListener("click", (e) => {
+            const bar = e.target.closest("[data-chapter-bar]");
+            if (bar) updateUpClose(Number(bar.dataset.chapterBar));
+          });
+          rowsEl.addEventListener("pointerover", (e) => {
+            const bar = e.target.closest("[data-chapter-bar]");
+            if (bar) updateUpClose(Number(bar.dataset.chapterBar));
+          });
+          rowsEl.addEventListener("focusin", (e) => {
+            const bar = e.target.closest("[data-chapter-bar]");
+            if (bar) updateUpClose(Number(bar.dataset.chapterBar));
           });
         }
 
-        rowsEl.addEventListener("click", (e) => {
-          const bar = e.target.closest("[data-chapter-bar]");
-          if (bar) selectChapter(Number(bar.dataset.chapterBar), true);
-        });
+        // 2. CHAPTERS tab detailed reverse-chronological log (newest first)
+        if (logEl) {
+          const newestFirst = [...PROFILE_DATA.chapters].reverse();
+          newestFirst.forEach((ch) => {
+            const article = document.createElement("article");
+            article.className = "chapter-entry";
+            const badgeText = ch.badge || ch.period;
+            const highlightsHtml = Array.isArray(ch.highlights) && ch.highlights.length > 0
+              ? `<ul class="chapter-highlights">${ch.highlights
+                  .map((h) => `<li>${escapeHtml(h)}</li>`)
+                  .join("")}</ul>`
+              : "";
 
-        cardsEl.addEventListener("click", (e) => {
-          const card = e.target.closest("[data-chapter-card]");
-          if (card) selectChapter(Number(card.dataset.chapterCard), false);
+            article.innerHTML = `
+              <div class="chapter-entry-head">
+                <span class="chapter-badge">${escapeHtml(badgeText)}</span>
+                <h2 class="chapter-entry-title">${escapeHtml(ch.title)}</h2>
+              </div>
+              <div class="chapter-entry-meta">${escapeHtml(ch.period.toUpperCase())} // ${escapeHtml(ch.org)}</div>
+              <p class="chapter-entry-summary">${escapeHtml(ch.summary)}</p>
+              ${highlightsHtml}
+            `;
+            logEl.appendChild(article);
+          });
+        }
+
+        // 3. ABOUT directory index smooth scroll-to-top on click
+        document.querySelectorAll("[data-dir-route]").forEach((link) => {
+          link.addEventListener("click", () => {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
         });
       }
 

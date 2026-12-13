@@ -4,7 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>R ANANTHAKRISHNAN — MEP BIM &amp; AUTOMATION</title>
-  <meta name="description" content="Mechanical Engineer &amp; MEP BIM Coordinator in Dubai. Revit &amp; Navisworks coordination, C#/.NET, Python, and AI BIM automation." />
+  <meta name="description" content="Mechanical Engineer &amp; MEP BIM Coordinator in Dubai. Multidisciplinary Revit &amp; Navisworks coordination, C#/.NET, Python, and AI BIM automation." />
+  <meta property="og:title" content="R Ananthakrishnan — MEP BIM &amp; Automation" />
+  <meta property="og:description" content="Mechanical Engineer &amp; MEP BIM Coordinator in Dubai. Multidisciplinary Revit &amp; Navisworks coordination, C#/.NET, Python, and AI BIM automation." />
+  <meta property="og:url" content="https://r-ananthakrishnan.github.io/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://r-ananthakrishnan.github.io/avatar-dark.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%230d0d0d'/%3E%3Crect x='1' y='1' width='14' height='14' fill='none' stroke='%23f4f4f0' stroke-width='1'/%3E%3Cpath d='M5 4h6v2H9v6H7V6H5V4z' fill='%23f4f4f0'/%3E%3Crect x='5' y='4' width='6' height='2' fill='%23f4f4f0'/%3E%3Cpath d='M4 12V4h2v2h4V4h2v8h-2V8H6v4H4z' fill='%23f4f4f0'/%3E%3C/svg%3E" />
   <script>
     (function () {
       try {
@@ -29,7 +35,7 @@
     <!-- HEADER & SINGLE-LINE NAV -->
     <header class="site-header">
       <div class="brand-bar">
-        <a href="#about" class="brand-name" id="brand-name">R ANANTHAKRISHNAN</a>
+        <a href="#/about" class="brand-name" id="brand-name">R ANANTHAKRISHNAN</a>
         <div class="brand-controls">
           <span class="brand-status">
             <span class="blink-square" aria-hidden="true"></span>
@@ -41,12 +47,12 @@
       </div>
 
       <nav class="top-nav" aria-label="Primary Navigation">
-        <a href="#about" class="nav-tab" data-route="about">ABOUT</a>
-        <a href="#chapters" class="nav-tab" data-route="chapters">CHAPTERS</a>
-        <a href="#lab" class="nav-tab" data-route="lab">LAB</a>
-        <a href="#hobbies" class="nav-tab" data-route="hobbies">HOBBIES</a>
-        <a href="#visitors" class="nav-tab is-last-visible" data-route="visitors" id="nav-visitors">VISITORS</a>
-        <a href="#cv" class="nav-tab hidden" data-route="cv" id="nav-cv">CV</a>
+        <a href="#/about" class="nav-tab" data-route="about">ABOUT</a>
+        <a href="#/chapters" class="nav-tab" data-route="chapters">CHAPTERS</a>
+        <a href="#/lab" class="nav-tab" data-route="lab">LAB</a>
+        <a href="#/hobbies" class="nav-tab" data-route="hobbies">HOBBIES</a>
+        <a href="#/visitors" class="nav-tab is-last-visible" data-route="visitors" id="nav-visitors">VISITORS</a>
+        <a href="#/cv" class="nav-tab hidden" data-route="cv" id="nav-cv">CV</a>
       </nav>
     </header>
 
@@ -169,19 +175,19 @@
 
         <!-- 4-ROW DIRECTORY INDEX -->
         <nav class="directory-index" aria-label="Site Directory">
-          <a href="#chapters" class="directory-row" data-dir-route="chapters">
+          <a href="#/chapters" class="directory-row" data-dir-route="chapters">
             <span class="directory-title">CHAPTERS</span>
             <span class="directory-sub">where I’ve been &rarr;</span>
           </a>
-          <a href="#lab" class="directory-row" data-dir-route="lab">
+          <a href="#/lab" class="directory-row" data-dir-route="lab">
             <span class="directory-title">LAB</span>
             <span class="directory-sub">BIM automation &amp; AEC tools &rarr;</span>
           </a>
-          <a href="#hobbies" class="directory-row" data-dir-route="hobbies">
+          <a href="#/hobbies" class="directory-row" data-dir-route="hobbies">
             <span class="directory-title">HOBBIES</span>
             <span class="directory-sub">off the clock &amp; rotation &rarr;</span>
           </a>
-          <a href="#visitors" class="directory-row" data-dir-route="visitors">
+          <a href="#/visitors" class="directory-row" data-dir-route="visitors">
             <span class="directory-title">VISITORS</span>
             <span class="directory-sub">who’s dropped by &rarr;</span>
           </a>
@@ -397,10 +403,10 @@
       let globeInitialized = false;
 
       /* =======================================================
-         1. ROUTING
+         1. ROUTING (#/about, #/chapters, #/lab, #/hobbies, #/visitors, #/cv)
          ======================================================= */
       function getRouteFromHash() {
-        const raw = (window.location.hash || "#about").replace(/^#/, "").toLowerCase().trim();
+        const raw = (window.location.hash || "").replace(/^#\/?/, "").toLowerCase().trim();
         return VALID_ROUTES.includes(raw) ? raw : "about";
       }
 
@@ -542,7 +548,8 @@
             a.target = "_blank";
             a.rel = "noopener noreferrer";
           }
-          if (safeUrl === "#cv") {
+          if (safeUrl === "#cv" || safeUrl === "#/cv") {
+            a.href = "#/cv";
             a.addEventListener("click", unlockCvTab);
           }
           linksGrid.appendChild(a);

@@ -87,7 +87,13 @@ const PROFILE_DATA = {
       period: "2016 – 2020",
       title: "B.Tech in Mechanical Engineering",
       org: "Saintgits College of Engineering, Kottayam",
-      summary: "Mechanical Engineering graduate + Post Graduate Diploma in Mechanical BIM."
+      summary: "Bachelor of Technology in Mechanical Engineering with foundations in thermodynamics, HVAC fundamentals, and mechanical systems design."
+    },
+    {
+      period: "2021 – 2022",
+      title: "Post Graduate Diploma in Mechanical BIM",
+      org: "CADBIM",
+      summary: "Specialized post-graduate training in MEP & Mechanical BIM modeling, coordination workflows, and Autodesk Revit standards."
     },
     {
       period: "Feb 2022 – May 2023",
@@ -97,7 +103,7 @@ const PROFILE_DATA = {
     },
     {
       period: "Aug 2023 – Jan 2025",
-      title: "BIM Specialist",
+      title: "BIM Coordinator",
       org: "Al-Khoory Solutions, Dubai",
       summary: "ISO 19650 BIM 360 CDE management, Navisworks clash resolution & shop drawings (St. Regis Residences, Peninsula by Select Group, Seven City JLT, Emaar Golf Grand)."
     },

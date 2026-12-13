@@ -6,12 +6,15 @@ A zero-framework, 1-bit monochrome personal index and engineering portfolio for 
 
 ---
 
-## Features
+## Features (6-Tab Portfolio)
 
-- **1-Bit Themes & Seasonal FX:** `[ DARK ]` and `[ LIGHT ]` high-contrast 1-bit themes powered by CSS custom properties (`data-theme`) with zero flash on reload, theme-matched avatars (`avatar-dark.png` / `avatar-light.png`), and a toggleable seasonal pixel snow drift canvas (`[ FX: ON ]` / `[ FX: OFF ]`, respecting `prefers-reduced-motion`).
-- **Interactive Timeline & Chapters Dossier:** Horizontal `2016 → NOW` career/education timeline on `ABOUT` with live `UP CLOSE` hover/tap inspection, paired with a reverse-chronological `CHAPTERS` dossier and 4-row directory index.
-- **3D Natural Earth Globe & Live Visitor Telemetry (`VISITORS`):** Orthographic 1-bit bitmap globe (`3,165` precomputed Natural Earth 110m land coordinates in `land-data.js`) and live visitor dashboard backed by Cloudflare Workers + KV (`/visit`, zero cookies or stored IPs).
-- **Live Spotify Playback & Curated Rotation (`HOBBIES`):** Live/last-played track status and `5 IN ROTATION` inline 1-bit Spotify preview player powered by a serverless Cloudflare Worker (`/` and `/track-id`).
+- **`ABOUT` (`#/about`):** Hero bio with theme-matched 1-bit portraits, `NOW //` status card with live Dubai weather (`Open-Meteo`, 4s timeout fallback), `LINKS & DOSSIER`, interactive horizontal `2016 → NOW` timeline with live `UP CLOSE` hover/tap inspection, and a 5-row directory index (`CHAPTERS`, `LAB`, `HOBBIES`, `VISITORS`, `CV`).
+- **`CHAPTERS` (`#/chapters`):** Reverse-chronological career & education dossier (`2025–NOW` down to `2016–2020`) with inverted year badges and `■` project highlights.
+- **`LAB` (`#/lab`):** Interactive clickable cards (`01 // REVIT MCP`, `02 // REVIT CLAUDE SKILLS`, `03 // REVIT & NAVISWORKS PLUGINS`) that expand into clean `>` bullet drawers via click or `Enter`/`Space`.
+- **`HOBBIES` (`#/hobbies`):** 6 monochrome hobby headings paired with live/last-played Spotify status and a `5 IN ROTATION` inline 1-bit Spotify preview player powered by a serverless Cloudflare Worker (`/` and `/track-id`).
+- **`VISITORS` (`#/visitors`):** 3D orthographic Natural Earth bitmap globe (`3,165` precomputed land coordinates in `land-data.js`) and live visitor telemetry dashboard (`TOTAL VISITS`, `TODAY`, `COUNTRIES`, `CITIES`, `LATEST VISIT`, `RECENT VISITS`, `TOP COUNTRIES`) with 5s timeout fallback.
+- **`CV` (`#/cv`):** Full 1-bit formatted resume view with a prominent download link to the web-safe `R_Ananthakrishnan_MEP_BIM_CV.pdf` (revealed when clicking `CV / RESUME`, the `CV` directory row, or navigating directly to `#/cv`).
+- **1-Bit Themes, Seasonal FX & Shortcuts:** `[ DARK ]` and `[ LIGHT ]` high-contrast themes via CSS custom properties (`data-theme`) with zero flash on reload, toggleable seasonal pixel snow drift (`[ FX: ON ]` / `[ FX: OFF ]`, respecting `prefers-reduced-motion`), and single-key `1`–`5` tab navigation.
 
 ---
 
@@ -27,9 +30,14 @@ A zero-framework, 1-bit monochrome personal index and engineering portfolio for 
 
 ### Edge Telemetry & Music Backend
 - **Cloudflare Worker (`spotify-1bit`) + Cloudflare KV (`VISITORS_KV`):**
-  - `POST /visit` & `GET /visit`: Privacy-first session city aggregation powered by Cloudflare edge geolocation headers—logs once per browser session (`sessionStorage`) with **zero cookies and zero stored IP addresses**, returning aggregate counts, latest arrival, recent visits, top countries, and city coordinates.
+  - `POST /visit` & `GET /visit`: Privacy-preserving visitor aggregation powered by Cloudflare edge geolocation headers—uses salted daily SHA-256 deduplication and per-session logging (`sessionStorage`) with **zero cookies and zero stored raw IP addresses**.
   - `GET /` & `GET /track-id`: Live/last-played Spotify status and 22-character track ID resolution powering the inline 1-bit Spotify preview player on the `HOBBIES` tab.
   - Locked via strict CORS (`Access-Control-Allow-Origin: https://r-ananthakrishnan.github.io`) and method enforcement.
+
+### Security & Privacy
+- **Strict Zero-`'unsafe-inline'` CSP:** Enforced in `index.html` and `404.html` (`default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'none';`) with all scripts externalized (`theme-init.js`, `app.js`) and `<meta name="referrer" content="strict-origin-when-cross-origin">`.
+- **DOM & URL Hardening:** All dynamic/API text is escaped via `escapeHtml()` or `.textContent`, external links enforce `https:` / `mailto:` allowlists with `rel="noopener noreferrer"`, and Spotify embed IDs strictly match `/^[a-zA-Z0-9]{22}$/`.
+- **Web-Safe CV PDF:** `R_Ananthakrishnan_MEP_BIM_CV.pdf` has internal `/Creator` and `/Producer` metadata stripped and contains no personal phone numbers or street addresses.
 
 ---
 

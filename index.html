@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>R ANANTHAKRISHNAN — MEP BIM &amp; AUTOMATION</title>
+  <meta name="description" content="Mechanical Engineer &amp; MEP BIM Coordinator in Dubai. Revit &amp; Navisworks coordination, C#/.NET, Python, and AI BIM automation." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="site-shell">
+    <!-- HEADER & SINGLE-LINE NAV -->
+    <header class="site-header">
+      <div class="brand-bar">
+        <a href="#about" class="brand-name" id="brand-name">R ANANTHAKRISHNAN</a>
+        <span class="brand-status">
+          <span class="blink-square" aria-hidden="true"></span>
+          <span>DXB // ONLINE</span>
+        </span>
+      </div>
+
+      <nav class="top-nav" aria-label="Primary Navigation">
+        <a href="#about" class="nav-tab" data-route="about">ABOUT</a>
+        <a href="#chapters" class="nav-tab" data-route="chapters">CHAPTERS</a>
+        <a href="#lab" class="nav-tab" data-route="lab">LAB</a>
+        <a href="#hobbies" class="nav-tab" data-route="hobbies">HOBBIES</a>
+        <a href="#visitors" class="nav-tab is-last-visible" data-route="visitors" id="nav-visitors">VISITORS</a>
+        <a href="#cv" class="nav-tab hidden" data-route="cv" id="nav-cv">CV</a>
+      </nav>
+    </header>
+
+    <!-- MAIN CONTENT VIEWS -->
+    <main id="app-main">
+      <!-- ==================== VIEW: ABOUT ==================== -->
+      <section id="view-about" class="view-section" data-view="about">
+        <!-- Hero Card -->
+        <article class="card hero-card">
+          <div class="avatar-frame">
+            <div class="avatar-badge" id="hero-badge">MEP BIM &amp; AUTOMATION</div>
+            <div class="avatar-stage">
+              <img
+                src="./avatar.png"
+                alt="R Ananthakrishnan portrait"
+                class="avatar-img"
+                id="avatar-img"
+              />
+              <!-- Clean 1-bit SVG fallback if avatar.png is missing -->
+              <svg
+                id="avatar-fallback"
+                class="avatar-fallback"
+                viewBox="0 0 160 160"
+                xmlns="http://www.w3.org/2000/svg"
+                role="img"
+                aria-label="1-bit geometric portrait fallback"
+              >
+                <rect width="160" height="160" fill="#FFFFFF" />
+                <!-- 1-bit drafting grid -->
+                <g stroke="#000000" stroke-width="1" stroke-dasharray="2 6">
+                  <line x1="20" y1="0" x2="20" y2="160" />
+                  <line x1="40" y1="0" x2="40" y2="160" />
+                  <line x1="60" y1="0" x2="60" y2="160" />
+                  <line x1="80" y1="0" x2="80" y2="160" />
+                  <line x1="100" y1="0" x2="100" y2="160" />
+                  <line x1="120" y1="0" x2="120" y2="160" />
+                  <line x1="140" y1="0" x2="140" y2="160" />
+                  <line x1="0" y1="20" x2="160" y2="20" />
+                  <line x1="0" y1="40" x2="160" y2="40" />
+                  <line x1="0" y1="60" x2="160" y2="60" />
+                  <line x1="0" y1="80" x2="160" y2="80" />
+                  <line x1="0" y1="100" x2="160" y2="100" />
+                  <line x1="0" y1="120" x2="160" y2="120" />
+                  <line x1="0" y1="140" x2="160" y2="140" />
+                </g>
+                <!-- Pixelated 1-bit silhouette + BIM drafting frame -->
+                <rect x="52" y="28" width="56" height="52" fill="#000000" />
+                <rect x="58" y="38" width="44" height="36" fill="#FFFFFF" />
+                <!-- Eyes / glasses -->
+                <rect x="64" y="48" width="12" height="8" fill="#000000" />
+                <rect x="84" y="48" width="12" height="8" fill="#000000" />
+                <rect x="76" y="51" width="8" height="2" fill="#000000" />
+                <!-- Subtle smile -->
+                <rect x="72" y="64" width="16" height="3" fill="#000000" />
+                <!-- Shoulders / collar -->
+                <path d="M28 160 L28 112 L56 92 L104 92 L132 112 L132 160 Z" fill="#000000" />
+                <polygon points="68,92 92,92 80,114" fill="#FFFFFF" />
+                <!-- Corner registration marks -->
+                <path d="M8 18 L8 8 L18 8 M142 8 L152 8 L152 18 M8 142 L8 152 L18 152 M142 152 L152 152 L152 142" fill="none" stroke="#000000" stroke-width="2" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="hero-copy">
+            <h1 class="hero-headline" id="hero-headline"></h1>
+            <p class="hero-bio" id="hero-bio"></p>
+          </div>
+        </article>
+
+        <!-- NOW // Card -->
+        <article class="card">
+          <div class="card-header">
+            <span>NOW //</span>
+            <span id="weather-badge">DUBAI: --°C</span>
+          </div>
+          <ul class="now-list" id="now-list"></ul>
+        </article>
+
+        <!-- NOW PLAYING + 5 IN ROTATION -->
+        <article class="card">
+          <div class="card-header">
+            <span>NOW PLAYING</span>
+            <span id="spotify-status">LAST PLAYED</span>
+          </div>
+          <a id="spotify-now-link" class="spotify-now" href="#" target="_blank" rel="noopener noreferrer">
+            <div class="spotify-track-meta">
+              <span class="spotify-track-title" id="spotify-title"></span>
+              <span class="spotify-track-artist" id="spotify-artist"></span>
+            </div>
+            <div class="spotify-right">
+              <span class="eq-bars" id="spotify-eq" aria-hidden="true">
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+              </span>
+              <span aria-hidden="true">&#8599;</span>
+            </div>
+          </a>
+          <div class="rotation-header">
+            <span>5 IN ROTATION</span>
+            <span>SPOTIFY</span>
+          </div>
+          <ul class="rotation-list" id="rotation-list"></ul>
+        </article>
+
+        <!-- LINKS & DOSSIER -->
+        <div>
+          <h2 class="section-label">
+            <span>LINKS &amp; DOSSIER</span>
+            <span>[04]</span>
+          </h2>
+          <div class="links-grid" id="links-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: CHAPTERS ==================== -->
+      <section id="view-chapters" class="view-section hidden" data-view="chapters">
+        <article class="card">
+          <div class="card-header">
+            <span>CAREER &amp; EDUCATION TIMELINE</span>
+            <span>2016 — 2026</span>
+          </div>
+          <div class="timeline-box">
+            <div class="timeline-axis" aria-hidden="true">
+              <span>2016</span>
+              <span>2018</span>
+              <span>2020</span>
+              <span>2022</span>
+              <span>2024</span>
+              <span>2026</span>
+            </div>
+            <div class="timeline-rows" id="timeline-rows"></div>
+          </div>
+        </article>
+
+        <div>
+          <h2 class="section-label">
+            <span>CHAPTER DETAILS</span>
+            <span>CLICK TO HIGHLIGHT</span>
+          </h2>
+          <div class="chapter-cards" id="chapter-cards"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: LAB ==================== -->
+      <section id="view-lab" class="view-section hidden" data-view="lab">
+        <article class="card">
+          <div class="card-header">
+            <span>BIM AUTOMATION LAB</span>
+            <span>[03 MODULES]</span>
+          </div>
+          <div class="card-body">
+            Custom tools, MCP bridges, and agent workflows built to eliminate repetitive QA, parameter auditing, and sheet production in Revit &amp; Navisworks. Select any module to expand technical notes.
+          </div>
+        </article>
+
+        <div class="lab-list" id="lab-list"></div>
+      </section>
+
+      <!-- ==================== VIEW: HOBBIES ==================== -->
+      <section id="view-hobbies" class="view-section hidden" data-view="hobbies">
+        <div class="hobbies-grid" id="hobbies-grid"></div>
+      </section>
+
+      <!-- ==================== VIEW: VISITORS ==================== -->
+      <section id="view-visitors" class="view-section hidden" data-view="visitors">
+        <article class="card">
+          <div class="card-header">
+            <span>GLOBAL PING // 1-BIT GLOBE</span>
+            <span id="globe-focus-label">DUBAI [25.20°N, 55.27°E]</span>
+          </div>
+          <div class="globe-wrap">
+            <canvas id="globe-canvas" width="340" height="340" aria-label="Interactive draggable 1-bit dotted globe centered on Dubai"></canvas>
+            <div class="globe-hint">DRAG TO ROTATE GLOBE // CLICK A CITY BELOW TO LOCK TARGET</div>
+          </div>
+          <div class="visitor-pings" id="visitor-pings"></div>
+        </article>
+      </section>
+
+      <!-- ==================== VIEW: CV ==================== -->
+      <section id="view-cv" class="view-section hidden" data-view="cv">
+        <div class="cv-download-bar">
+          <a id="cv-download-btn" class="btn btn--inverted cv-download-btn" href="./R_Ananthakrishnan_MEP_BIM_CV.pdf" download target="_blank" rel="noopener noreferrer">
+            DOWNLOAD CV (PDF) &#8595;
+          </a>
+        </div>
+
+        <article class="card">
+          <div class="card-header">
+            <span id="cv-header-name">R ANANTHAKRISHNAN</span>
+            <span>CURRICULUM VITAE</span>
+          </div>
+
+          <div class="cv-meta-grid" id="cv-meta-grid"></div>
+
+          <div class="cv-block">
+            <h2 class="cv-block-title">PROFILE SUMMARY</h2>
+            <p class="hero-bio" id="cv-summary"></p>
+          </div>
+
+          <div class="cv-block">
+            <h2 class="cv-block-title">CORE TECHNICAL STACK</h2>
+            <div class="cv-skills" id="cv-skills"></div>
+          </div>
+
+          <div class="cv-block">
+            <h2 class="cv-block-title">EXPERIENCE &amp; EDUCATION</h2>
+            <div id="cv-experience"></div>
+          </div>
+
+          <div class="cv-block">
+            <h2 class="cv-block-title">CERTIFICATIONS &amp; QUALIFICATIONS</h2>
+            <ul class="cv-cert-list" id="cv-certifications"></ul>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <span>&copy; <span id="footer-year">2026</span> R ANANTHAKRISHNAN</span>
+      <span>
+        INSPIRED BY
+        <a href="https://xinrui-z.github.io" target="_blank" rel="noopener noreferrer" class="footer-link">XINRUI-Z.GITHUB.IO</a>
+      </span>
+    </footer>
+  </div>
+
+  <script src="./data.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const VALID_ROUTES = ["about", "chapters", "lab", "hobbies", "visitors", "cv"];
+      let cvUnlocked = false;
+      let selectedChapterIdx = PROFILE_DATA.chapters.length - 1;
+      let globeInitialized = false;
+
+      /* =======================================================
+         1. ROUTING
+         ======================================================= */
+      function getRouteFromHash() {
+        const raw = (window.location.hash || "#about").replace(/^#/, "").toLowerCase().trim();
+        return VALID_ROUTES.includes(raw) ? raw : "about";
+      }
+
+      function unlockCvTab() {
+        if (cvUnlocked) return;
+        cvUnlocked = true;
+        const cvTab = document.getElementById("nav-cv");
+        const visitorsTab = document.getElementById("nav-visitors");
+        if (cvTab) cvTab.classList.remove("hidden");
+        if (visitorsTab) visitorsTab.classList.remove("is-last-visible");
+      }
+
+      function renderRoute() {
+        const route = getRouteFromHash();
+        if (route === "cv") {
+          unlockCvTab();
+        }
+
+        document.querySelectorAll("[data-view]").forEach((el) => {
+          el.classList.toggle("hidden", el.dataset.view !== route);
+        });
+
+        document.querySelectorAll(".nav-tab").forEach((tab) => {
+          const isActive = tab.dataset.route === route;
+          tab.classList.toggle("active", isActive);
+          if (isActive) {
+            tab.setAttribute("aria-current", "page");
+          } else {
+            tab.removeAttribute("aria-current");
+          }
+        });
+
+        if (route === "visitors" && !globeInitialized) {
+          initGlobe();
+          globeInitialized = true;
+        }
+      }
+
+      window.addEventListener("hashchange", renderRoute);
+
+      /* =======================================================
+         2. ABOUT VIEW
+         ======================================================= */
+      function initAvatar() {
+        const img = document.getElementById("avatar-img");
+        const fallback = document.getElementById("avatar-fallback");
+        if (!img || !fallback) return;
+
+        function showFallback() {
+          img.style.display = "none";
+          fallback.style.display = "block";
+        }
+
+        img.addEventListener("error", showFallback);
+        if (img.complete && img.naturalWidth === 0) {
+          showFallback();
+        }
+      }
+
+      function renderAbout() {
+        document.getElementById("brand-name").textContent = PROFILE_DATA.name;
+        document.getElementById("hero-badge").textContent = PROFILE_DATA.badge;
+        document.getElementById("hero-headline").textContent = PROFILE_DATA.headline;
+        document.getElementById("hero-bio").textContent = PROFILE_DATA.bio;
+
+        // NOW // list
+        const nowList = document.getElementById("now-list");
+        nowList.innerHTML = "";
+        Object.entries(PROFILE_DATA.now).forEach(([key, val]) => {
+          const li = document.createElement("li");
+          li.className = "now-row";
+          li.innerHTML = `<span class="now-key">${escapeHtml(key)}</span><span class="now-val">${escapeHtml(val)}</span>`;
+          nowList.appendChild(li);
+        });
+
+        // Weather row in NOW //
+        const weatherLi = document.createElement("li");
+        weatherLi.className = "now-row";
+        weatherLi.innerHTML = `<span class="now-key">WEATHER</span><span class="now-val weather-inline" id="now-weather-text">Fetching ${escapeHtml(PROFILE_DATA.weather.city)} telemetry...</span>`;
+        nowList.appendChild(weatherLi);
+
+        // Spotify fallback + rotation
+        renderSpotifyTrack(PROFILE_DATA.spotify.fallbackTrack, false);
+        const rotList = document.getElementById("rotation-list");
+        rotList.innerHTML = "";
+        PROFILE_DATA.spotify.recommendations.forEach((track, i) => {
+          const li = document.createElement("li");
+          li.className = "rotation-item";
+          const idx = String(i + 1).padStart(2, "0");
+          li.innerHTML = `
+            <a class="rotation-link" href="${escapeAttr(track.url)}" target="_blank" rel="noopener noreferrer">
+              <span class="rotation-info">
+                <span class="rotation-index">${idx}</span>
+                <span class="rotation-text"><span class="rotation-title">${escapeHtml(track.title)}</span> — ${escapeHtml(track.artist)}</span>
+              </span>
+              <span class="tag">${escapeHtml(track.tag)}</span>
+            </a>
+          `;
+          rotList.appendChild(li);
+        });
+
+        // Links & Dossier
+        const linksGrid = document.getElementById("links-grid");
+        linksGrid.innerHTML = "";
+        PROFILE_DATA.links.forEach((item) => {
+          const a = document.createElement("a");
+          a.className = "btn";
+          a.href = item.href;
+          a.textContent = item.label;
+          if (item.external) {
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+          }
+          if (item.href === "#cv") {
+            a.addEventListener("click", unlockCvTab);
+          }
+          linksGrid.appendChild(a);
+        });
+      }
+
+      function renderSpotifyTrack(track, isLive) {
+        const statusEl = document.getElementById("spotify-status");
+        const linkEl = document.getElementById("spotify-now-link");
+        const titleEl = document.getElementById("spotify-title");
+        const artistEl = document.getElementById("spotify-artist");
+        const eqEl = document.getElementById("spotify-eq");
+
+        statusEl.textContent = isLive ? "LIVE // PLAYING" : "LAST PLAYED";
+        linkEl.href = track.url || "#";
+        titleEl.textContent = track.title || "Unknown Track";
+        artistEl.textContent = track.artist || "Unknown Artist";
+        eqEl.classList.toggle("is-live", Boolean(isLive));
+      }
+
+      async function fetchSpotifyNowPlaying() {
+        const workerUrl = (PROFILE_DATA.spotify.workerUrl || "").trim();
+        if (!workerUrl) return;
+        try {
+          const res = await fetch(workerUrl);
+          if (!res.ok) throw new Error("Spotify worker error");
+          const data = await res.json();
+          if (data && data.title) {
+            renderSpotifyTrack(
+              {
+                title: data.title,
+                artist: data.artist || "",
+                url: data.url || PROFILE_DATA.spotify.fallbackTrack.url
+              },
+              Boolean(data.isPlaying)
+            );
+          }
+        } catch (_err) {
+          // Graceful fallback already rendered
+        }
+      }
+
+      function wmoCodeToText(code) {
+        if (code === 0) return "CLEAR SKY";
+        if (code <= 3) return "PARTLY CLOUDY";
+        if (code === 45 || code === 48) return "HAZE / FOG";
+        if (code >= 51 && code <= 67) return "RAIN";
+        if (code >= 71 && code <= 77) return "SNOW";
+        if (code >= 80 && code <= 82) return "SHOWERS";
+        if (code >= 95) return "THUNDERSTORM";
+        return "FAIR";
+      }
+
+      async function fetchWeather() {
+        const { city, lat, lon } = PROFILE_DATA.weather;
+        const badge = document.getElementById("weather-badge");
+        const inline = document.getElementById("now-weather-text");
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error("Weather request failed");
+          const data = await res.json();
+          const cw = data && data.current_weather;
+          if (!cw) throw new Error("Missing current_weather");
+          const temp = Math.round(cw.temperature);
+          const cond = wmoCodeToText(cw.weathercode);
+          const wind = Math.round(cw.windspeed);
+          badge.textContent = `${city.toUpperCase()}: ${temp}°C // ${cond}`;
+          inline.textContent = `${city}, UAE — ${temp}°C, ${cond} (Wind ${wind} km/h)`;
+        } catch (_err) {
+          badge.textContent = `${city.toUpperCase()}: LIVE N/A`;
+          inline.textContent = `${city}, UAE (Live telemetry offline)`;
+        }
+      }
+
+      /* =======================================================
+         3. CHAPTERS VIEW (Horizontal Timeline + Detail Cards)
+         ======================================================= */
+      function parseDateFraction(token) {
+        const clean = token.trim();
+        if (/present/i.test(clean)) return 2026.95;
+        const months = {
+          jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+          jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
+        };
+        const mMatch = clean.match(/^([A-Za-z]{3})\s+(\d{4})$/);
+        if (mMatch) {
+          const mo = months[mMatch[1].toLowerCase()] ?? 0;
+          return parseInt(mMatch[2], 10) + mo / 12;
+        }
+        const yMatch = clean.match(/(\d{4})/);
+        if (yMatch) return parseInt(yMatch[1], 10);
+        return 2020;
+      }
+
+      function parsePeriodRange(period) {
+        const parts = period.split(/[–-]/);
+        const start = parseDateFraction(parts[0] || "2016");
+        let end = parseDateFraction(parts[1] || "2026");
+        if (parts[1] && /^\s*\d{4}\s*$/.test(parts[1])) {
+          end += 0.5;
+        }
+        return { start, end };
+      }
+
+      function renderChapters() {
+        const rowsEl = document.getElementById("timeline-rows");
+        const cardsEl = document.getElementById("chapter-cards");
+        rowsEl.innerHTML = "";
+        cardsEl.innerHTML = "";
+
+        const MIN_YEAR = 2016;
+        const MAX_YEAR = 2027;
+        const SPAN = MAX_YEAR - MIN_YEAR;
+
+        PROFILE_DATA.chapters.forEach((ch, idx) => {
+          const { start, end } = parsePeriodRange(ch.period);
+          const leftPct = Math.max(0, ((start - MIN_YEAR) / SPAN) * 100);
+          const widthPct = Math.max(6, Math.min(100 - leftPct, ((end - start) / SPAN) * 100));
+
+          // Timeline row
+          const row = document.createElement("div");
+          row.className = "timeline-row";
+          row.innerHTML = `
+            <div class="timeline-row-label">
+              <span>${String(idx + 1).padStart(2, "0")} // ${escapeHtml(ch.title)}</span>
+              <span>${escapeHtml(ch.period)}</span>
+            </div>
+            <div class="timeline-track">
+              <button
+                type="button"
+                class="timeline-bar ${idx === selectedChapterIdx ? "is-selected" : ""}"
+                data-chapter-bar="${idx}"
+                style="left:${leftPct.toFixed(2)}%; width:${widthPct.toFixed(2)}%;"
+                aria-label="Select ${escapeAttr(ch.title)} (${escapeAttr(ch.period)})"
+              ></button>
+            </div>
+          `;
+          rowsEl.appendChild(row);
+
+          // Detail card
+          const cardBtn = document.createElement("button");
+          cardBtn.type = "button";
+          cardBtn.className = `chapter-card ${idx === selectedChapterIdx ? "is-selected" : ""}`;
+          cardBtn.dataset.chapterCard = String(idx);
+          cardBtn.innerHTML = `
+            <div class="chapter-top">
+              <h3 class="chapter-title">${escapeHtml(ch.title)}</h3>
+              <span class="chapter-period">${escapeHtml(ch.period)}</span>
+            </div>
+            <p class="chapter-org">${escapeHtml(ch.org)}</p>
+            <p class="chapter-summary">${escapeHtml(ch.summary)}</p>
+          `;
+          cardsEl.appendChild(cardBtn);
+        });
+
+        function selectChapter(idx, scrollToCard) {
+          selectedChapterIdx = idx;
+          document.querySelectorAll("[data-chapter-bar]").forEach((el) => {
+            el.classList.toggle("is-selected", Number(el.dataset.chapterBar) === idx);
+          });
+          document.querySelectorAll("[data-chapter-card]").forEach((el) => {
+            const match = Number(el.dataset.chapterCard) === idx;
+            el.classList.toggle("is-selected", match);
+            if (match && scrollToCard) {
+              el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+          });
+        }
+
+        rowsEl.addEventListener("click", (e) => {
+          const bar = e.target.closest("[data-chapter-bar]");
+          if (bar) selectChapter(Number(bar.dataset.chapterBar), true);
+        });
+
+        cardsEl.addEventListener("click", (e) => {
+          const card = e.target.closest("[data-chapter-card]");
+          if (card) selectChapter(Number(card.dataset.chapterCard), false);
+        });
+      }
+
+      /* =======================================================
+         4. LAB VIEW (Expandable Technical Cards)
+         ======================================================= */
+      function renderLab() {
+        const list = document.getElementById("lab-list");
+        list.innerHTML = "";
+        PROFILE_DATA.lab.forEach((item, idx) => {
+          const article = document.createElement("article");
+          article.className = "lab-card";
+          if (idx === 0) article.classList.add("is-open");
+
+          const isOpen = idx === 0;
+          article.innerHTML = `
+            <button type="button" class="lab-trigger" aria-expanded="${isOpen ? "true" : "false"}">
+              <span class="lab-head">
+                <span class="lab-title">${String(idx + 1).padStart(2, "0")} // ${escapeHtml(item.title)}</span>
+                <span class="lab-subtitle">${escapeHtml(item.subtitle)}</span>
+              </span>
+              <span class="lab-toggle-badge">${isOpen ? "[-]" : "[+]"}</span>
+            </button>
+            <div class="lab-detail">
+              <div class="lab-detail-label">TECHNICAL BRIEF //</div>
+              <div>${escapeHtml(item.detail)}</div>
+            </div>
+          `;
+
+          const trigger = article.querySelector(".lab-trigger");
+          const badge = article.querySelector(".lab-toggle-badge");
+          trigger.addEventListener("click", () => {
+            const nowOpen = article.classList.toggle("is-open");
+            trigger.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+            badge.textContent = nowOpen ? "[-]" : "[+]";
+          });
+
+          list.appendChild(article);
+        });
+      }
+
+      /* =======================================================
+         5. HOBBIES VIEW
+         ======================================================= */
+      function renderHobbies(musicGenres) {
+        const grid = document.getElementById("hobbies-grid");
+        grid.innerHTML = "";
+
+        const categories = [
+          { key: "GAMING", type: "list", items: PROFILE_DATA.hobbies.gaming },
+          { key: "READING", type: "list", items: PROFILE_DATA.hobbies.reading },
+          { key: "MUSIC", type: "tags", items: musicGenres || PROFILE_DATA.hobbies.musicFallback },
+          { key: "FITNESS", type: "list", items: PROFILE_DATA.hobbies.fitness }
+        ];
+
+        categories.forEach((cat) => {
+          const card = document.createElement("article");
+          card.className = "card";
+          let bodyHtml = "";
+          if (cat.type === "tags") {
+            bodyHtml = `<div class="genre-pills" id="hobby-music-pills">${cat.items
+              .map((g) => `<span class="tag">${escapeHtml(g)}</span>`)
+              .join("")}</div>`;
+          } else {
+            bodyHtml = `<ul class="hobby-list">${cat.items
+              .map((it) => `<li>${escapeHtml(it)}</li>`)
+              .join("")}</ul>`;
+          }
+
+          card.innerHTML = `
+            <div class="card-header">
+              <span>${cat.key}</span>
+              <span>[${String(cat.items.length).padStart(2, "0")}]</span>
+            </div>
+            ${bodyHtml}
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      async function fetchTopGenres() {
+        const workerUrl = (PROFILE_DATA.spotify.workerUrl || "").trim().replace(/\/$/, "");
+        if (!workerUrl) return;
+        try {
+          const res = await fetch(`${workerUrl}/top-genres`);
+          if (!res.ok) throw new Error("Top genres request failed");
+          const data = await res.json();
+          const genres = Array.isArray(data) ? data : data && Array.isArray(data.genres) ? data.genres : null;
+          if (genres && genres.length > 0) {
+            renderHobbies(genres);
+          }
+        } catch (_err) {
+          // Keep musicFallback
+        }
+      }
+
+      /* =======================================================
+         6. VISITORS VIEW (Interactive Draggable 1-bit Dotted Globe)
+         ======================================================= */
+      const VISITOR_CITIES = [
+        { name: "DUBAI", tag: "HOME", lat: 25.2048, lon: 55.2708, isHome: true },
+        { name: "KOCHI", tag: "IN", lat: 9.9312, lon: 76.2673 },
+        { name: "RIYADH", tag: "SA", lat: 24.7136, lon: 46.6753 },
+        { name: "LONDON", tag: "UK", lat: 51.5074, lon: -0.1278 },
+        { name: "BERLIN", tag: "DE", lat: 52.52, lon: 13.405 },
+        { name: "SINGAPORE", tag: "SG", lat: 1.3521, lon: 103.8198 },
+        { name: "TOKYO", tag: "JP", lat: 35.6762, lon: 139.6503 },
+        { name: "NEW YORK", tag: "US", lat: 40.7128, lon: -74.006 }
+      ];
+
+      // Approximate simplified continent bounding polygons / ellipses for 1-bit dotted landmasses
+      function isRoughLand(lat, lon) {
+        // Africa
+        if (lat > -35 && lat < 36 && lon > -17 && lon < 51) {
+          if (lat > 10 || (lon > 8 && lon < 42) || (lat > -18 && lon > 12 && lon < 40)) return true;
+        }
+        // Europe
+        if (lat > 36 && lat < 70 && lon > -10 && lon < 45) return true;
+        // Middle East & Asia
+        if (lat > 8 && lat < 72 && lon >= 34 && lon < 145) {
+          if (lat > 24 || (lon > 68 && lon < 88 && lat > 8) || (lon > 95 && lon < 122 && lat > 1)) return true;
+        }
+        // Australia
+        if (lat > -39 && lat < -11 && lon > 113 && lon < 154) return true;
+        // North America
+        if (lat > 14 && lat < 70 && lon > -135 && lon < -55) {
+          if (lat > 30 || (lon > -106 && lon < -80)) return true;
+        }
+        // South America
+        if (lat > -54 && lat < 12 && lon > -81 && lon < -35) {
+          if (lat > -22 || (lon > -73 && lon < -54)) return true;
+        }
+        // Greenland
+        if (lat > 60 && lat < 82 && lon > -52 && lon < -18) return true;
+        return false;
+      }
+
+      function initGlobe() {
+        const canvas = document.getElementById("globe-canvas");
+        const ctx = canvas.getContext("2d");
+        const pingsEl = document.getElementById("visitor-pings");
+        const focusLabel = document.getElementById("globe-focus-label");
+
+        const W = canvas.width;
+        const H = canvas.height;
+        const CX = W / 2;
+        const CY = H / 2;
+        const R = 136;
+
+        // Precompute Fibonacci-like / gridded sphere dots for crisp 1-bit texture
+        const sphereDots = [];
+        for (let lat = -80; lat <= 80; lat += 6) {
+          const latRad = (lat * Math.PI) / 180;
+          const circumferenceFactor = Math.max(0.2, Math.cos(latRad));
+          const lonStep = Math.round(6 / circumferenceFactor);
+          for (let lon = -180; lon < 180; lon += lonStep) {
+            const land = isRoughLand(lat, lon);
+            // Include all land dots + sparser ocean graticule dots
+            if (land || (lat % 18 === 0 && lon % 18 === 0)) {
+              sphereDots.push({ lat, lon, land });
+            }
+          }
+        }
+
+        // Rotation state (radians): start centered on Dubai
+        let rotLon = (-55.2708 * Math.PI) / 180;
+        let rotLat = (25.2048 * Math.PI) / 180;
+        let targetLon = null;
+        let targetLat = null;
+        let isDragging = false;
+        let lastX = 0;
+        let lastY = 0;
+        let tick = 0;
+        let activeCityName = "DUBAI";
+
+        function formatCoords(lat, lon) {
+          const ns = lat >= 0 ? "N" : "S";
+          const ew = lon >= 0 ? "E" : "W";
+          return `${Math.abs(lat).toFixed(2)}°${ns}, ${Math.abs(lon).toFixed(2)}°${ew}`;
+        }
+
+        function renderPingButtons() {
+          pingsEl.innerHTML = "";
+          VISITOR_CITIES.forEach((city) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `ping-btn ${city.name === activeCityName ? "is-active" : ""}`;
+            btn.innerHTML = `
+              <span>${city.name} [${city.tag}]</span>
+              <span class="ping-coords">${formatCoords(city.lat, city.lon)}</span>
+            `;
+            btn.addEventListener("click", () => {
+              activeCityName = city.name;
+              targetLon = (-city.lon * Math.PI) / 180;
+              targetLat = (city.lat * Math.PI) / 180;
+              focusLabel.textContent = `${city.name} [${formatCoords(city.lat, city.lon)}]`;
+              renderPingButtons();
+            });
+            pingsEl.appendChild(btn);
+          });
+        }
+
+        renderPingButtons();
+
+        function project(latDeg, lonDeg) {
+          const lat = (latDeg * Math.PI) / 180;
+          const lon = (lonDeg * Math.PI) / 180 + rotLon;
+
+          const x0 = Math.cos(lat) * Math.sin(lon);
+          const y0 = Math.sin(lat);
+          const z0 = Math.cos(lat) * Math.cos(lon);
+
+          // Tilt by rotLat around X-axis
+          const y1 = y0 * Math.cos(rotLat) - z0 * Math.sin(rotLat);
+          const z1 = y0 * Math.sin(rotLat) + z0 * Math.cos(rotLat);
+
+          return {
+            x: CX + x0 * R,
+            y: CY - y1 * R,
+            z: z1
+          };
+        }
+
+        function draw() {
+          tick++;
+          // Smooth target lerp or gentle idle auto-rotation
+          if (targetLon !== null && targetLat !== null) {
+            let dLon = targetLon - rotLon;
+            while (dLon > Math.PI) dLon -= Math.PI * 2;
+            while (dLon < -Math.PI) dLon += Math.PI * 2;
+            rotLon += dLon * 0.1;
+            rotLat += (targetLat - rotLat) * 0.1;
+            if (Math.abs(dLon) < 0.004 && Math.abs(targetLat - rotLat) < 0.004) {
+              targetLon = null;
+              targetLat = null;
+            }
+          } else if (!isDragging) {
+            rotLon -= 0.0022;
+          }
+
+          // Pure 1-bit white paper clear
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, W, H);
+
+          // Outer 1-bit globe ring
+          ctx.strokeStyle = "#000000";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(CX, CY, R, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Corner crosshair ticks
+          ctx.fillStyle = "#000000";
+          ctx.fillRect(CX - 1, 10, 2, 10);
+          ctx.fillRect(CX - 1, H - 20, 2, 10);
+          ctx.fillRect(10, CY - 1, 10, 2);
+          ctx.fillRect(W - 20, CY - 1, 10, 2);
+
+          // Plot sphere dots (front hemisphere only)
+          for (let i = 0; i < sphereDots.length; i++) {
+            const d = sphereDots[i];
+            const p = project(d.lat, d.lon);
+            if (p.z > 0) {
+              const size = d.land ? 2 : 1;
+              ctx.fillRect(Math.round(p.x), Math.round(p.y), size, size);
+            }
+          }
+
+          // Plot city pings
+          ctx.font = "bold 9px 'JetBrains Mono', monospace";
+          ctx.textBaseline = "middle";
+
+          VISITOR_CITIES.forEach((city) => {
+            const p = project(city.lat, city.lon);
+            if (p.z <= 0.05) return;
+
+            const px = Math.round(p.x);
+            const py = Math.round(p.y);
+
+            if (city.isHome) {
+              // Pulsing 1-bit crosshair ring for Dubai
+              const pulse = Math.floor(tick / 18) % 2 === 0;
+              ctx.strokeStyle = "#000000";
+              ctx.lineWidth = 2;
+              ctx.strokeRect(px - 6, py - 6, 12, 12);
+              if (pulse) {
+                ctx.strokeRect(px - 10, py - 10, 20, 20);
+              }
+              ctx.fillStyle = "#000000";
+              ctx.fillRect(px - 2, py - 2, 4, 4);
+
+              // Label pill (inverted black box with white text)
+              const label = "DUBAI [HOME]";
+              const tw = ctx.measureText(label).width;
+              const lx = px + 10;
+              const ly = py - 8;
+              ctx.fillStyle = "#000000";
+              ctx.fillRect(lx - 3, ly - 7, tw + 6, 14);
+              ctx.fillStyle = "#FFFFFF";
+              ctx.fillText(label, lx, ly);
+              ctx.fillStyle = "#000000";
+            } else {
+              // Crisp 1-bit square marker
+              ctx.fillStyle = "#FFFFFF";
+              ctx.fillRect(px - 4, py - 4, 8, 8);
+              ctx.strokeStyle = "#000000";
+              ctx.lineWidth = 1.5;
+              ctx.strokeRect(px - 4, py - 4, 8, 8);
+              ctx.fillStyle = "#000000";
+              ctx.fillRect(px - 1, py - 1, 2, 2);
+
+              const lx = px + 7;
+              const ly = py;
+              const tw = ctx.measureText(city.name).width;
+              ctx.fillStyle = "#FFFFFF";
+              ctx.fillRect(lx - 2, ly - 6, tw + 4, 12);
+              ctx.fillStyle = "#000000";
+              ctx.fillText(city.name, lx, ly);
+            }
+          });
+
+          requestAnimationFrame(draw);
+        }
+
+        // Pointer drag handlers (mouse + touch)
+        canvas.addEventListener("pointerdown", (e) => {
+          isDragging = true;
+          targetLon = null;
+          targetLat = null;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          canvas.setPointerCapture(e.pointerId);
+        });
+
+        canvas.addEventListener("pointermove", (e) => {
+          if (!isDragging) return;
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          rotLon += dx * 0.008;
+          rotLat = Math.max(-1.35, Math.min(1.35, rotLat + dy * 0.008));
+        });
+
+        function endDrag() {
+          isDragging = false;
+        }
+        canvas.addEventListener("pointerup", endDrag);
+        canvas.addEventListener("pointercancel", endDrag);
+
+        requestAnimationFrame(draw);
+      }
+
+      /* =======================================================
+         7. CV VIEW
+         ======================================================= */
+      function renderCv() {
+        const cv = PROFILE_DATA.cv;
+        const dlBtn = document.getElementById("cv-download-btn");
+        dlBtn.href = cv.pdfPath;
+
+        document.getElementById("cv-header-name").textContent = PROFILE_DATA.name;
+        document.getElementById("cv-summary").textContent = cv.summary;
+
+        // Meta grid
+        const metaGrid = document.getElementById("cv-meta-grid");
+        metaGrid.innerHTML = `
+          <div class="cv-meta-item">
+            <span class="cv-meta-label">LOCATION</span>
+            <span class="cv-meta-val">${escapeHtml(cv.location)}</span>
+          </div>
+          <div class="cv-meta-item">
+            <span class="cv-meta-label">PHONE</span>
+            <a class="cv-meta-val" href="tel:${escapeAttr(cv.phone.replace(/\s+/g, ""))}">${escapeHtml(cv.phone)}</a>
+          </div>
+          <div class="cv-meta-item">
+            <span class="cv-meta-label">EMAIL</span>
+            <a class="cv-meta-val" href="mailto:${escapeAttr(cv.email)}">${escapeHtml(cv.email)}</a>
+          </div>
+        `;
+
+        // Skills
+        const skillsEl = document.getElementById("cv-skills");
+        skillsEl.innerHTML = cv.skills
+          .map((s) => `<span class="tag">${escapeHtml(s)}</span>`)
+          .join("");
+
+        // Experience & Education (reverse chronological from PROFILE_DATA.chapters)
+        const expEl = document.getElementById("cv-experience");
+        const reversedChapters = [...PROFILE_DATA.chapters].reverse();
+        expEl.innerHTML = reversedChapters
+          .map(
+            (ch) => `
+            <div class="cv-exp-item">
+              <div class="cv-exp-head">
+                <span>${escapeHtml(ch.title)}</span>
+                <span>${escapeHtml(ch.period)}</span>
+              </div>
+              <div class="cv-exp-org">${escapeHtml(ch.org)}</div>
+              <p class="cv-exp-summary">${escapeHtml(ch.summary)}</p>
+            </div>
+          `
+          )
+          .join("");
+
+        // Certifications
+        const certsEl = document.getElementById("cv-certifications");
+        certsEl.innerHTML = cv.certifications
+          .map((c) => `<li>${escapeHtml(c)}</li>`)
+          .join("");
+      }
+
+      /* =======================================================
+         8. UTILITIES & BOOTSTRAP
+         ======================================================= */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str);
+      }
+
+      function init() {
+        document.getElementById("footer-year").textContent = String(new Date().getFullYear());
+        initAvatar();
+        renderAbout();
+        renderChapters();
+        renderLab();
+        renderHobbies(PROFILE_DATA.hobbies.musicFallback);
+        renderCv();
+        renderRoute();
+
+        // Async live data hooks
+        fetchWeather();
+        fetchSpotifyNowPlaying();
+        fetchTopGenres();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

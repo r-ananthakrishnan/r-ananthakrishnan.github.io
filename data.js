@@ -80,7 +80,7 @@ const PROFILE_DATA = {
     { label: "CV / RESUME", href: "#cv", external: false, icon: "file" },
     { label: "LINKEDIN", href: "https://www.linkedin.com/in/ananthakrishnan-r-298698260", external: true, icon: "linkedin" },
     { label: "INSTAGRAM", href: "https://www.instagram.com/sloth.zip__", external: true, icon: "instagram" },
-    { label: "EMAIL", href: "mailto:rananthakrishnan98@gmail.com", external: false, icon: "mail" }
+    { label: "EMAIL", href: "mailto:ananthakr1998@gmail.com", external: false, icon: "mail" }
   ],
   chapters: [
     {
@@ -174,8 +174,8 @@ const PROFILE_DATA = {
     { title: "VIBE CODING & TINKERING", icon: "terminal" }
   ],
   cv: {
-    pdfPath: "./R_Ananthakrishnan_MEP_BIM_CV.pdf",
-    email: "rananthakrishnan98@gmail.com",
+    pdfPath: "./R_Ananthakrishnan_MEP_BIM_CV.pdf?v=2026-12-13",
+    email: "ananthakr1998@gmail.com",
     location: "Dubai, UAE",
     summary: "Mechanical Engineering graduate and MEP BIM Coordinator with 4.5+ years of GCC/UAE AEC experience delivering multi-disciplinary HVAC, plumbing, drainage, fire fighting, and infrastructure models (LOD 300–500), ISO 19650 CDE management, and custom Revit/Navisworks workflow automation.",
     skills: [

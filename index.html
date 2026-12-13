@@ -358,6 +358,7 @@
     </footer>
   </div>
 
+  <script src="./land-data.js?v=1"></script>
   <script src="./data.js?v=10"></script>
   <script>
     (function () {
@@ -1152,32 +1153,11 @@
         return cities[0];
       }
 
-      // Approximate simplified continent bounding polygons / ellipses for 1-bit dotted landmasses
-      function isRoughLand(lat, lon) {
-        // Africa
-        if (lat > -35 && lat < 36 && lon > -17 && lon < 51) {
-          if (lat > 10 || (lon > 8 && lon < 42) || (lat > -18 && lon > 12 && lon < 40)) return true;
-        }
-        // Europe
-        if (lat > 36 && lat < 70 && lon > -10 && lon < 45) return true;
-        // Middle East & Asia
-        if (lat > 8 && lat < 72 && lon >= 34 && lon < 145) {
-          if (lat > 24 || (lon > 68 && lon < 88 && lat > 8) || (lon > 95 && lon < 122 && lat > 1)) return true;
-        }
-        // Australia
-        if (lat > -39 && lat < -11 && lon > 113 && lon < 154) return true;
-        // North America
-        if (lat > 14 && lat < 70 && lon > -135 && lon < -55) {
-          if (lat > 30 || (lon > -106 && lon < -80)) return true;
-        }
-        // South America
-        if (lat > -54 && lat < 12 && lon > -81 && lon < -35) {
-          if (lat > -22 || (lon > -73 && lon < -54)) return true;
-        }
-        // Greenland
-        if (lat > 60 && lat < 82 && lon > -52 && lon < -18) return true;
-        return false;
-      }
+      const FALLBACK_LAND_POINTS = [
+        [25.2, 55.3], [24.7, 46.7], [9.9, 76.3], [19.1, 72.9], [28.6, 77.2],
+        [51.5, -0.1], [48.9, 2.3], [52.5, 13.4], [40.7, -74.0], [34.0, -118.2],
+        [35.7, 139.7], [1.3, 103.8], [-33.9, 151.2], [-23.5, -46.6], [30.0, 31.2]
+      ];
 
       function initGlobe() {
         const canvas = document.getElementById("globe-canvas");
@@ -1187,25 +1167,45 @@
         const H = canvas.height;
         const CX = W / 2;
         const CY = H / 2;
-        const R = 136;
+        const R = 140;
+        const DEG2RAD = Math.PI / 180;
 
-        // Precompute dotted-continent sphere points
-        const landDots = [];
-        for (let lat = -80; lat <= 80; lat += 6) {
-          const latRad = (lat * Math.PI) / 180;
-          const circumferenceFactor = Math.max(0.2, Math.cos(latRad));
-          const lonStep = Math.round(6 / circumferenceFactor);
-          for (let lon = -180; lon < 180; lon += lonStep) {
-            if (isRoughLand(lat, lon)) {
-              landDots.push({ lat, lon });
-            }
+        // Precompute trig for Natural Earth 110m bitmap land coordinates (~3,165 points)
+        const rawLand =
+          typeof WORLD_LAND_POINTS !== "undefined" && Array.isArray(WORLD_LAND_POINTS) && WORLD_LAND_POINTS.length > 0
+            ? WORLD_LAND_POINTS
+            : FALLBACK_LAND_POINTS;
+
+        const landPoints = rawLand.map(([lat, lon]) => {
+          const latRad = lat * DEG2RAD;
+          return {
+            cosLat: Math.cos(latRad),
+            sinLat: Math.sin(latRad),
+            lonRad: lon * DEG2RAD
+          };
+        });
+
+        // Precompute dotted graticule points (30 deg lat/lon intervals)
+        const graticuleDots = [];
+        for (let lat = -60; lat <= 60; lat += 30) {
+          const latRad = lat * DEG2RAD;
+          const cosLat = Math.cos(latRad);
+          const sinLat = Math.sin(latRad);
+          for (let lon = -180; lon < 180; lon += 4) {
+            graticuleDots.push({ cosLat, sinLat, lonRad: lon * DEG2RAD });
+          }
+        }
+        for (let lon = -180; lon < 180; lon += 30) {
+          const lonRad = lon * DEG2RAD;
+          for (let lat = -84; lat <= 84; lat += 4) {
+            const latRad = lat * DEG2RAD;
+            graticuleDots.push({ cosLat: Math.cos(latRad), sinLat: Math.sin(latRad), lonRad });
           }
         }
 
-        // Start centered on latest visitor city
-        const initialCity = findLatestCityCoord(visitorTelemetry) || { lat: 25.2, lon: 55.27 };
-        let rotLon = (-initialCity.lon * Math.PI) / 180;
-        let rotLat = (initialCity.lat * Math.PI) / 180;
+        // Default initial rotation centered on Dubai / Indian Ocean (55°E, 20°N)
+        let rotLon = 55 * DEG2RAD;
+        let rotLat = 20 * DEG2RAD;
         let targetLon = null;
         let targetLat = null;
         let isDragging = false;
@@ -1214,14 +1214,13 @@
         let tick = 0;
 
         globeFocusCallback = (lat, lon) => {
-          targetLon = (-lon * Math.PI) / 180;
-          targetLat = (lat * Math.PI) / 180;
+          targetLon = lon * DEG2RAD;
+          targetLat = lat * DEG2RAD;
         };
 
         let cachedThemeKey = null;
         let cachedSurface = "#141414";
         let cachedText = "#f4f4f0";
-        let cachedMuted = "#b0b0aa";
 
         function getThemeColors() {
           const themeKey = document.documentElement.getAttribute("data-theme") || "dark";
@@ -1229,73 +1228,23 @@
             const cs = getComputedStyle(document.documentElement);
             cachedSurface = cs.getPropertyValue("--surface").trim() || (themeKey === "light" ? "#ffffff" : "#141414");
             cachedText = cs.getPropertyValue("--text").trim() || (themeKey === "light" ? "#111111" : "#f4f4f0");
-            cachedMuted = cs.getPropertyValue("--muted").trim() || (themeKey === "light" ? "#555555" : "#b0b0aa");
             cachedThemeKey = themeKey;
           }
-          return { surfaceColor: cachedSurface, inkColor: cachedText, mutedColor: cachedMuted };
+          return { surfaceColor: cachedSurface, inkColor: cachedText };
         }
 
-        function project(latDeg, lonDeg) {
-          const lat = (latDeg * Math.PI) / 180;
-          const lon = (lonDeg * Math.PI) / 180 + rotLon;
-
-          const x0 = Math.cos(lat) * Math.sin(lon);
-          const y0 = Math.sin(lat);
-          const z0 = Math.cos(lat) * Math.cos(lon);
-
-          const y1 = y0 * Math.cos(rotLat) - z0 * Math.sin(rotLat);
-          const z1 = y0 * Math.sin(rotLat) + z0 * Math.cos(rotLat);
-
+        function projectLatLon(latDeg, lonDeg, cosRotLat, sinRotLat) {
+          const latRad = latDeg * DEG2RAD;
+          const dLon = lonDeg * DEG2RAD - rotLon;
+          const cosLat = Math.cos(latRad);
+          const sinLat = Math.sin(latRad);
+          const cosDLon = Math.cos(dLon);
+          const z = sinRotLat * sinLat + cosRotLat * cosLat * cosDLon;
           return {
-            x: CX + x0 * R,
-            y: CY - y1 * R,
-            z: z1
+            x: CX + R * cosLat * Math.sin(dLon),
+            y: CY - R * (cosRotLat * sinLat - sinRotLat * cosLat * cosDLon),
+            z
           };
-        }
-
-        function drawGraticule(gridColor) {
-          ctx.strokeStyle = gridColor;
-          ctx.lineWidth = 0.6;
-
-          // Latitude lines every 30 deg
-          for (let lat = -60; lat <= 60; lat += 30) {
-            ctx.beginPath();
-            let penDown = false;
-            for (let lon = -180; lon <= 180; lon += 6) {
-              const p = project(lat, lon);
-              if (p.z > 0) {
-                if (!penDown) {
-                  ctx.moveTo(p.x, p.y);
-                  penDown = true;
-                } else {
-                  ctx.lineTo(p.x, p.y);
-                }
-              } else {
-                penDown = false;
-              }
-            }
-            ctx.stroke();
-          }
-
-          // Longitude lines every 30 deg
-          for (let lon = -180; lon < 180; lon += 30) {
-            ctx.beginPath();
-            let penDown = false;
-            for (let lat = -84; lat <= 84; lat += 6) {
-              const p = project(lat, lon);
-              if (p.z > 0) {
-                if (!penDown) {
-                  ctx.moveTo(p.x, p.y);
-                  penDown = true;
-                } else {
-                  ctx.lineTo(p.x, p.y);
-                }
-              } else {
-                penDown = false;
-              }
-            }
-            ctx.stroke();
-          }
         }
 
         function draw() {
@@ -1304,52 +1253,68 @@
             let dLon = targetLon - rotLon;
             while (dLon > Math.PI) dLon -= Math.PI * 2;
             while (dLon < -Math.PI) dLon += Math.PI * 2;
-            rotLon += dLon * 0.1;
-            rotLat += (targetLat - rotLat) * 0.1;
+            rotLon += dLon * 0.08;
+            rotLat += (targetLat - rotLat) * 0.08;
             if (Math.abs(dLon) < 0.004 && Math.abs(targetLat - rotLat) < 0.004) {
               targetLon = null;
               targetLat = null;
             }
           } else if (!isDragging) {
-            rotLon -= 0.002;
+            rotLon += 0.0022;
           }
 
-          const { surfaceColor, inkColor, mutedColor } = getThemeColors();
+          const cosRotLat = Math.cos(rotLat);
+          const sinRotLat = Math.sin(rotLat);
+          const { surfaceColor, inkColor } = getThemeColors();
 
           // Clear canvas using active theme surface token
           ctx.fillStyle = surfaceColor;
           ctx.fillRect(0, 0, W, H);
 
-          // Subtle latitude/longitude gridlines
-          ctx.save();
-          ctx.globalAlpha = 0.22;
-          drawGraticule(mutedColor);
-          ctx.restore();
+          // Subtle dotted latitude/longitude graticule (30° intervals, ~20% opacity)
+          ctx.fillStyle = inkColor;
+          ctx.globalAlpha = 0.2;
+          for (let i = 0; i < graticuleDots.length; i++) {
+            const g = graticuleDots[i];
+            const dLon = g.lonRad - rotLon;
+            const cosDLon = Math.cos(dLon);
+            const z = sinRotLat * g.sinLat + cosRotLat * g.cosLat * cosDLon;
+            if (z <= 0) continue;
+            const px = CX + R * g.cosLat * Math.sin(dLon);
+            const py = CY - R * (cosRotLat * g.sinLat - sinRotLat * g.cosLat * cosDLon);
+            ctx.fillRect(Math.round(px), Math.round(py), 1, 1);
+          }
 
-          // Outer 1-bit globe ring
+          // Sharp 1px outer globe circle
+          ctx.globalAlpha = 0.7;
           ctx.strokeStyle = inkColor;
-          ctx.lineWidth = 1.5;
+          ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.arc(CX, CY, R, 0, Math.PI * 2);
           ctx.stroke();
 
-          // Plot dotted continents (front hemisphere only)
+          // Dense 1-bit Natural Earth bitmap landmass (~80% opacity, 2x2 sharp squares)
+          ctx.globalAlpha = 0.8;
           ctx.fillStyle = inkColor;
-          for (let i = 0; i < landDots.length; i++) {
-            const d = landDots[i];
-            const p = project(d.lat, d.lon);
-            if (p.z > 0) {
-              ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2);
-            }
+          for (let i = 0; i < landPoints.length; i++) {
+            const pt = landPoints[i];
+            const dLon = pt.lonRad - rotLon;
+            const cosDLon = Math.cos(dLon);
+            const z = sinRotLat * pt.sinLat + cosRotLat * pt.cosLat * cosDLon;
+            if (z <= 0) continue;
+            const px = CX + R * pt.cosLat * Math.sin(dLon);
+            const py = CY - R * (cosRotLat * pt.sinLat - sinRotLat * pt.cosLat * cosDLon);
+            ctx.fillRect(Math.round(px) - 1, Math.round(py) - 1, 2, 2);
           }
 
-          // Plot visitor cities with size scaled by visit count + hollow reticle on latestVisit
+          // Visitor city squares & latestVisit target reticle at full contrast
+          ctx.globalAlpha = 1;
           const cities = Array.isArray(visitorTelemetry.cities) ? visitorTelemetry.cities : [];
           const latestCoord = findLatestCityCoord(visitorTelemetry);
 
           cities.forEach((entry) => {
-            const p = project(entry.lat, entry.lon);
-            if (p.z <= 0.05) return;
+            const p = projectLatLon(entry.lat, entry.lon, cosRotLat, sinRotLat);
+            if (p.z <= 0.04) return;
 
             const px = Math.round(p.x);
             const py = Math.round(p.y);
@@ -1357,19 +1322,19 @@
             const isLatest = latestCoord && entry.city === latestCoord.city && entry.lat === latestCoord.lat;
 
             if (isLatest) {
-              // Hollow square-in-square target reticle ("you, roughly")
+              // Double-square target reticle ("you, roughly") with crisp cutout halo
               const outer = Math.floor(tick / 20) % 2 === 0 ? 12 : 14;
               const halfOuter = Math.floor(outer / 2);
               ctx.fillStyle = surfaceColor;
-              ctx.fillRect(px - halfOuter, py - halfOuter, outer, outer);
+              ctx.fillRect(px - halfOuter - 1, py - halfOuter - 1, outer + 2, outer + 2);
               ctx.strokeStyle = inkColor;
               ctx.lineWidth = 1.5;
               ctx.strokeRect(px - halfOuter, py - halfOuter, outer, outer);
               ctx.fillStyle = inkColor;
               ctx.fillRect(px - 2, py - 2, 4, 4);
             } else {
-              // Sharp 0px-radius square scaled subtly with city.count
-              const size = Math.min(10, Math.max(4, 3 + Math.round(Math.log2(count + 1) * 2)));
+              // High-contrast 4x4 to 7x7 px square scaled by visit count with 1px cutout border
+              const size = Math.min(7, Math.max(4, 3 + Math.round(Math.log2(count + 1))));
               const half = Math.floor(size / 2);
               ctx.fillStyle = surfaceColor;
               ctx.fillRect(px - half - 1, py - half - 1, size + 2, size + 2);
@@ -1397,7 +1362,7 @@
           const dy = e.clientY - lastY;
           lastX = e.clientX;
           lastY = e.clientY;
-          rotLon += dx * 0.008;
+          rotLon -= dx * 0.008;
           rotLat = Math.max(-1.35, Math.min(1.35, rotLat + dy * 0.008));
         });
 

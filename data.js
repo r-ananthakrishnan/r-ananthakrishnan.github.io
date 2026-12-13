@@ -154,26 +154,19 @@ const PROFILE_DATA = {
     screen: {
       title: "ANIME, MOVIES & SERIES",
       icon: "tv",
-      description: "Korean dramas, dark sci-fi & superhero series, comic compendiums, and anime & game OSTs.",
-      tags: [
-        "Doona!",
-        "Nevertheless",
-        "At a Distance, Spring Is Green",
-        "The Boys",
-        "Invincible",
-        "Anime & Game OSTs"
+      items: [
+        "Anime, films & story-driven series",
+        "Korean dramas & dark sci-fi",
+        "Graphic novels & soundtracks"
       ]
     },
     vibeCoding: {
       title: "VIBE CODING & TINKERING",
       icon: "terminal",
-      description: "Weekend and after-hours rapid AI-assisted prototyping with Claude, OpenCode, and Antigravity.",
-      tags: [
-        "1-Bit Web Tools",
-        "MarkupCraft",
-        "PDFCraft",
-        "Local Offline LLMs",
-        "Experimental UIs"
+      items: [
+        "AI-assisted weekend prototyping",
+        "Minimalist web & desktop utilities",
+        "Local offline AI & experimental UIs"
       ]
     }
   },

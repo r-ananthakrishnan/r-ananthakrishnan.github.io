@@ -359,7 +359,7 @@
   </div>
 
   <script src="./land-data.js?v=1"></script>
-  <script src="./data.js?v=12"></script>
+  <script src="./data.js?v=13"></script>
   <script>
     (function () {
       "use strict";
@@ -900,9 +900,8 @@
           categories.push({
             key: PROFILE_DATA.hobbies.screen.title,
             icon: PROFILE_DATA.hobbies.screen.icon,
-            description: PROFILE_DATA.hobbies.screen.description,
-            type: "desc-tags",
-            items: PROFILE_DATA.hobbies.screen.tags
+            type: "list",
+            items: PROFILE_DATA.hobbies.screen.items
           });
         }
 
@@ -910,9 +909,8 @@
           categories.push({
             key: PROFILE_DATA.hobbies.vibeCoding.title,
             icon: PROFILE_DATA.hobbies.vibeCoding.icon,
-            description: PROFILE_DATA.hobbies.vibeCoding.description,
-            type: "desc-tags",
-            items: PROFILE_DATA.hobbies.vibeCoding.tags
+            type: "list",
+            items: PROFILE_DATA.hobbies.vibeCoding.items
           });
         }
 
@@ -925,13 +923,6 @@
             bodyHtml = `<div class="genre-pills" id="hobby-music-pills">${cat.items
               .map((g) => `<span class="tag">${escapeHtml(g)}</span>`)
               .join("")}</div>`;
-          } else if (cat.type === "desc-tags") {
-            bodyHtml = `
-              <p class="hobby-desc">${escapeHtml(cat.description || "")}</p>
-              <div class="genre-pills">${cat.items
-                .map((g) => `<span class="tag">${escapeHtml(g)}</span>`)
-                .join("")}</div>
-            `;
           } else {
             bodyHtml = `<ul class="hobby-list">${cat.items
               .map((it) => `<li>${escapeHtml(it)}</li>`)

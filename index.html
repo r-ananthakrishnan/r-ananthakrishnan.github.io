@@ -382,15 +382,17 @@
         const linksGrid = document.getElementById("links-grid");
         linksGrid.innerHTML = "";
         PROFILE_DATA.links.forEach((item) => {
+          const safeUrl = sanitizeHref(item.href, Boolean(item.external));
+          if (!safeUrl) return;
           const a = document.createElement("a");
           a.className = "btn";
-          a.href = item.href;
+          a.href = safeUrl;
           a.textContent = item.label;
           if (item.external) {
             a.target = "_blank";
             a.rel = "noopener noreferrer";
           }
-          if (item.href === "#cv") {
+          if (safeUrl === "#cv") {
             a.addEventListener("click", unlockCvTab);
           }
           linksGrid.appendChild(a);
@@ -1075,7 +1077,7 @@
       function renderCv() {
         const cv = PROFILE_DATA.cv;
         const dlBtn = document.getElementById("cv-download-btn");
-        dlBtn.href = cv.pdfPath;
+        dlBtn.href = sanitizeHref(cv.pdfPath, false) || "#";
 
         document.getElementById("cv-header-name").textContent = PROFILE_DATA.name;
         document.getElementById("cv-summary").textContent = cv.summary;
@@ -1142,6 +1144,18 @@
 
       function escapeAttr(str) {
         return escapeHtml(str);
+      }
+
+      function sanitizeHref(url, requireHttps) {
+        if (typeof url !== "string") return "";
+        const trimmed = url.trim();
+        if (requireHttps) {
+          return /^https:\/\//i.test(trimmed) ? trimmed : "";
+        }
+        if (/^(#|(\.\/)|https:\/\/|mailto:)/i.test(trimmed)) {
+          return trimmed;
+        }
+        return "";
       }
 
       function init() {

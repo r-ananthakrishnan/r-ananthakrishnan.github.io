@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=10" />
+  <link rel="stylesheet" href="./style.css?v=11" />
 </head>
 <body>
   <canvas id="seasonal-canvas" aria-hidden="true"></canvas>
@@ -359,7 +359,7 @@
   </div>
 
   <script src="./land-data.js?v=1"></script>
-  <script src="./data.js?v=13"></script>
+  <script src="./data.js?v=14"></script>
   <script>
     (function () {
       "use strict";
@@ -885,75 +885,19 @@
       /* =======================================================
          5. HOBBIES VIEW
          ======================================================= */
-      function renderHobbies(musicGenres) {
+      function renderHobbies() {
         const grid = document.getElementById("hobbies-grid");
+        if (!grid) return;
         grid.innerHTML = "";
 
-        const categories = [
-          { key: "GAMING", type: "list", items: PROFILE_DATA.hobbies.gaming },
-          { key: "READING", type: "list", items: PROFILE_DATA.hobbies.reading },
-          { key: "MUSIC", type: "tags", items: musicGenres || PROFILE_DATA.hobbies.musicFallback },
-          { key: "FITNESS", type: "list", items: PROFILE_DATA.hobbies.fitness }
-        ];
-
-        if (PROFILE_DATA.hobbies.screen) {
-          categories.push({
-            key: PROFILE_DATA.hobbies.screen.title,
-            icon: PROFILE_DATA.hobbies.screen.icon,
-            type: "list",
-            items: PROFILE_DATA.hobbies.screen.items
-          });
-        }
-
-        if (PROFILE_DATA.hobbies.vibeCoding) {
-          categories.push({
-            key: PROFILE_DATA.hobbies.vibeCoding.title,
-            icon: PROFILE_DATA.hobbies.vibeCoding.icon,
-            type: "list",
-            items: PROFILE_DATA.hobbies.vibeCoding.items
-          });
-        }
-
-        categories.forEach((cat) => {
+        const items = Array.isArray(PROFILE_DATA.hobbies) ? PROFILE_DATA.hobbies : [];
+        items.forEach((cat) => {
           const card = document.createElement("article");
-          card.className = "card";
+          card.className = "card hobby-pill-card";
           const iconSvg = cat.icon && ICONS[cat.icon] ? ICONS[cat.icon] : "";
-          let bodyHtml = "";
-          if (cat.type === "tags") {
-            bodyHtml = `<div class="genre-pills" id="hobby-music-pills">${cat.items
-              .map((g) => `<span class="tag">${escapeHtml(g)}</span>`)
-              .join("")}</div>`;
-          } else {
-            bodyHtml = `<ul class="hobby-list">${cat.items
-              .map((it) => `<li>${escapeHtml(it)}</li>`)
-              .join("")}</ul>`;
-          }
-
-          card.innerHTML = `
-            <div class="card-header">
-              <span class="header-with-icon">${iconSvg}<span>${escapeHtml(cat.key)}</span></span>
-              <span>[${String(cat.items.length).padStart(2, "0")}]</span>
-            </div>
-            ${bodyHtml}
-          `;
+          card.innerHTML = `${iconSvg}<span class="hobby-pill-title">${escapeHtml(cat.title)}</span>`;
           grid.appendChild(card);
         });
-      }
-
-      async function fetchTopGenres() {
-        const workerUrl = (PROFILE_DATA.spotify.workerUrl || "").trim().replace(/\/$/, "");
-        if (!workerUrl) return;
-        try {
-          const res = await fetch(`${workerUrl}/top-genres`);
-          if (!res.ok) throw new Error("Top genres request failed");
-          const data = await res.json();
-          const genres = Array.isArray(data) ? data : data && Array.isArray(data.genres) ? data.genres : null;
-          if (genres && genres.length > 0) {
-            renderHobbies(genres);
-          }
-        } catch (_err) {
-          // Keep musicFallback
-        }
       }
 
       /* =======================================================
@@ -1664,14 +1608,13 @@
         renderAbout();
         renderChapters();
         renderLab();
-        renderHobbies(PROFILE_DATA.hobbies.musicFallback);
+        renderHobbies();
         renderCv();
         renderRoute();
 
         // Async live data hooks
         fetchWeather();
         fetchSpotifyNowPlaying();
-        fetchTopGenres();
         loadVisitorCities();
       }
 

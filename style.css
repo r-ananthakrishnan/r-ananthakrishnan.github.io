@@ -1063,50 +1063,26 @@ main,
 
 .hobbies-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
 }
 
-.hobbies-grid .card {
+.hobby-pill-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
   border: 1px solid var(--border-color);
+  background: var(--surface);
+  color: var(--text);
 }
 
-.hobby-desc {
-  margin: 0;
-  padding: 12px 14px 2px;
+.hobby-pill-title {
   font-size: 12px;
-  line-height: 1.5;
-  color: var(--muted);
-}
-
-.hobby-list {
-  list-style: none;
-  margin: 0;
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.hobby-list li {
-  font-size: 12px;
-  line-height: 1.45;
-  padding-left: 14px;
-  position: relative;
-}
-
-.hobby-list li::before {
-  content: ">";
-  position: absolute;
-  left: 0;
-  font-weight: 800;
-}
-
-.genre-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.3;
 }
 
 /* =========================================================

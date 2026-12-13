@@ -1,29 +1,46 @@
 /* =========================================================
-   1-BIT MONOCHROME DESIGN SYSTEM
-   Pure #000000 ink on #FFFFFF paper. Zero color, zero gray.
+   1-BIT MONOCHROME DESIGN SYSTEM (DARK DEFAULT + LIGHT MODE)
+   Space Grotesk typography, zero border-radius, crisp borders
    ========================================================= */
 
 :root {
-  --ink: #000000;
-  --paper: #ffffff;
-  --bg: var(--paper);
+  --bg: #0d0d0d;
+  --surface: #141414;
+  --paper: var(--surface);
+  --ink: #f4f4f0;
+  --muted: #b0b0aa;
   --border-color: var(--ink);
-  --border: 2px solid var(--ink);
-  --shadow: 4px 4px 0 var(--ink);
-  --shadow-pressed: 2px 2px 0 var(--ink);
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --border: 2px solid var(--border-color);
+  --shadow: 4px 4px 0 var(--border-color);
+  --shadow-pressed: 2px 2px 0 var(--border-color);
+  --font-sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-main: var(--font-sans);
+  --font-mono: var(--font-sans);
+}
+
+[data-theme="light"] {
+  --bg: #f4f4f0;
+  --surface: #eaeae5;
+  --paper: var(--surface);
+  --ink: #0d0d0d;
+  --muted: #4a4a4a;
+  --border-color: #0d0d0d;
+  --border: 2px solid var(--border-color);
+  --shadow: 4px 4px 0 var(--border-color);
+  --shadow-pressed: 2px 2px 0 var(--border-color);
 }
 
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+  border-radius: 0;
 }
 
 html {
-  background-color: var(--paper);
+  background-color: var(--bg);
   color: var(--ink);
-  font-family: var(--font-mono);
+  font-family: var(--font-main);
   font-size: 14px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -33,9 +50,21 @@ html {
 body {
   margin: 0;
   padding: 0;
-  background-color: var(--paper);
+  background-color: var(--bg);
   color: var(--ink);
+  font-family: var(--font-main);
   min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+h4,
+input,
+textarea,
+select,
+button {
+  font-family: var(--font-main);
 }
 
 a {
@@ -44,9 +73,8 @@ a {
 }
 
 button {
-  font-family: inherit;
   color: inherit;
-  background: var(--paper);
+  background: var(--surface);
   cursor: pointer;
 }
 
@@ -103,6 +131,13 @@ button {
   white-space: nowrap;
 }
 
+.brand-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 .brand-status {
   font-size: 10px;
   font-weight: 700;
@@ -112,6 +147,31 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.theme-toggle-btn {
+  padding: 3px 7px;
+  border: var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 80ms linear, color 80ms linear, transform 60ms linear;
+}
+
+.theme-toggle-btn:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.theme-toggle-btn:active {
+  transform: translate(1px, 1px);
 }
 
 .blink-square {
@@ -213,15 +273,16 @@ button {
   gap: 8px;
   padding: 7px 12px;
   background: var(--ink);
-  color: var(--paper);
+  color: var(--bg);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
 
 .card-header--light {
-  background: var(--paper);
+  background: var(--surface);
   color: var(--ink);
   border-bottom: var(--border);
 }
@@ -232,9 +293,10 @@ button {
 
 .section-label {
   font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
   margin: 0 0 10px;
   display: flex;
   align-items: center;
@@ -410,9 +472,10 @@ button {
 
 .now-key {
   font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  color: var(--muted);
 }
 
 .now-val {
@@ -510,6 +573,10 @@ button {
   border: 0;
 }
 
+[data-theme="light"] #inline-spotify-player iframe {
+  filter: grayscale(100%) invert(1) contrast(1.1);
+}
+
 .spotify-track-meta {
   display: flex;
   flex-direction: column;
@@ -527,9 +594,15 @@ button {
 
 .spotify-track-artist {
   font-size: 12px;
+  color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.spotify-now:hover .spotify-track-artist,
+.spotify-now.is-playing .spotify-track-artist {
+  color: var(--bg);
 }
 
 .spotify-right {
@@ -573,9 +646,10 @@ button {
   padding: 7px 14px;
   border-bottom: var(--border);
   font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
   display: flex;
   justify-content: space-between;
 }
@@ -626,8 +700,15 @@ button {
 
 .rotation-index {
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
   flex-shrink: 0;
+}
+
+.rotation-link:hover .rotation-index,
+.rotation-link.is-playing .rotation-index {
+  color: var(--bg);
 }
 
 .rotation-text {
@@ -674,6 +755,7 @@ button {
   justify-content: space-between;
   font-size: 10px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   padding-bottom: 6px;
   margin-bottom: 10px;
   border-bottom: var(--border);
@@ -787,7 +869,8 @@ button {
 
 .chapter-period {
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   padding: 2px 6px;
   border: 1.5px solid var(--ink);
   text-transform: uppercase;
@@ -1010,6 +1093,13 @@ button {
 .ping-coords {
   font-size: 9px;
   font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.ping-btn:hover .ping-coords,
+.ping-btn.is-active .ping-coords {
+  color: var(--bg);
 }
 
 /* =========================================================
@@ -1051,14 +1141,16 @@ button {
 
 .cv-meta-label {
   font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  color: var(--muted);
 }
 
 .cv-meta-val {
   font-size: 11px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   word-break: break-all;
 }
 

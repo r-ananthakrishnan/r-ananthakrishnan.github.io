@@ -5,9 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>R ANANTHAKRISHNAN — MEP BIM &amp; AUTOMATION</title>
   <meta name="description" content="Mechanical Engineer &amp; MEP BIM Coordinator in Dubai. Revit &amp; Navisworks coordination, C#/.NET, Python, and AI BIM automation." />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var theme = saved === "light" || saved === "dark"
+          ? saved
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -16,10 +29,13 @@
     <header class="site-header">
       <div class="brand-bar">
         <a href="#about" class="brand-name" id="brand-name">R ANANTHAKRISHNAN</a>
-        <span class="brand-status">
-          <span class="blink-square" aria-hidden="true"></span>
-          <span>DXB // ONLINE</span>
-        </span>
+        <div class="brand-controls">
+          <span class="brand-status">
+            <span class="blink-square" aria-hidden="true"></span>
+            <span>DXB // ONLINE</span>
+          </span>
+          <button id="theme-toggle" type="button" class="theme-toggle-btn" aria-label="Toggle color theme">[ LIGHT ]</button>
+        </div>
       </div>
 
       <nav class="top-nav" aria-label="Primary Navigation">
@@ -958,19 +974,24 @@
             rotLon -= 0.0022;
           }
 
-          // Pure 1-bit white paper clear
-          ctx.fillStyle = "#FFFFFF";
+          // Theme-aware 1-bit palette
+          const isLight = document.documentElement.getAttribute("data-theme") === "light";
+          const paperColor = isLight ? "#eaeae5" : "#141414";
+          const inkColor = isLight ? "#0d0d0d" : "#f4f4f0";
+
+          // Clear canvas
+          ctx.fillStyle = paperColor;
           ctx.fillRect(0, 0, W, H);
 
           // Outer 1-bit globe ring
-          ctx.strokeStyle = "#000000";
+          ctx.strokeStyle = inkColor;
           ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.arc(CX, CY, R, 0, Math.PI * 2);
           ctx.stroke();
 
           // Corner crosshair ticks
-          ctx.fillStyle = "#000000";
+          ctx.fillStyle = inkColor;
           ctx.fillRect(CX - 1, 10, 2, 10);
           ctx.fillRect(CX - 1, H - 20, 2, 10);
           ctx.fillRect(10, CY - 1, 10, 2);
@@ -987,7 +1008,7 @@
           }
 
           // Plot city pings
-          ctx.font = "bold 9px 'JetBrains Mono', monospace";
+          ctx.font = "700 9px 'Space Grotesk', sans-serif";
           ctx.textBaseline = "middle";
 
           VISITOR_CITIES.forEach((city) => {
@@ -1000,41 +1021,41 @@
             if (city.isHome) {
               // Pulsing 1-bit crosshair ring for Dubai
               const pulse = Math.floor(tick / 18) % 2 === 0;
-              ctx.strokeStyle = "#000000";
+              ctx.strokeStyle = inkColor;
               ctx.lineWidth = 2;
               ctx.strokeRect(px - 6, py - 6, 12, 12);
               if (pulse) {
                 ctx.strokeRect(px - 10, py - 10, 20, 20);
               }
-              ctx.fillStyle = "#000000";
+              ctx.fillStyle = inkColor;
               ctx.fillRect(px - 2, py - 2, 4, 4);
 
-              // Label pill (inverted black box with white text)
+              // Label pill (inverted box)
               const label = "DUBAI [HOME]";
               const tw = ctx.measureText(label).width;
               const lx = px + 10;
               const ly = py - 8;
-              ctx.fillStyle = "#000000";
+              ctx.fillStyle = inkColor;
               ctx.fillRect(lx - 3, ly - 7, tw + 6, 14);
-              ctx.fillStyle = "#FFFFFF";
+              ctx.fillStyle = paperColor;
               ctx.fillText(label, lx, ly);
-              ctx.fillStyle = "#000000";
+              ctx.fillStyle = inkColor;
             } else {
               // Crisp 1-bit square marker
-              ctx.fillStyle = "#FFFFFF";
+              ctx.fillStyle = paperColor;
               ctx.fillRect(px - 4, py - 4, 8, 8);
-              ctx.strokeStyle = "#000000";
+              ctx.strokeStyle = inkColor;
               ctx.lineWidth = 1.5;
               ctx.strokeRect(px - 4, py - 4, 8, 8);
-              ctx.fillStyle = "#000000";
+              ctx.fillStyle = inkColor;
               ctx.fillRect(px - 1, py - 1, 2, 2);
 
               const lx = px + 7;
               const ly = py;
               const tw = ctx.measureText(city.name).width;
-              ctx.fillStyle = "#FFFFFF";
+              ctx.fillStyle = paperColor;
               ctx.fillRect(lx - 2, ly - 6, tw + 4, 12);
-              ctx.fillStyle = "#000000";
+              ctx.fillStyle = inkColor;
               ctx.fillText(city.name, lx, ly);
             }
           });
@@ -1158,8 +1179,35 @@
         return "";
       }
 
+      function initThemeToggle() {
+        const btn = document.getElementById("theme-toggle");
+        if (!btn) return;
+
+        function syncButton(theme) {
+          const isLight = theme === "light";
+          btn.textContent = isLight ? "[ DARK ]" : "[ LIGHT ]";
+          btn.setAttribute("aria-pressed", isLight ? "true" : "false");
+        }
+
+        const current = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+        syncButton(current);
+
+        btn.addEventListener("click", () => {
+          const active = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+          const nextTheme = active === "light" ? "dark" : "light";
+          document.documentElement.setAttribute("data-theme", nextTheme);
+          try {
+            localStorage.setItem("theme", nextTheme);
+          } catch (_err) {
+            // Ignore storage errors in private browsing
+          }
+          syncButton(nextTheme);
+        });
+      }
+
       function init() {
         document.getElementById("footer-year").textContent = String(new Date().getFullYear());
+        initThemeToggle();
         initAvatar();
         renderAbout();
         renderChapters();

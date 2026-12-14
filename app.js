@@ -343,15 +343,26 @@ async function fetchSpotifyNowPlaying() {
   }
 }
 
-function wmoCodeToText(code) {
-  if (code === 0) return "CLEAR SKY";
-  if (code <= 3) return "PARTLY CLOUDY";
-  if (code === 45 || code === 48) return "HAZE / FOG";
-  if (code >= 51 && code <= 67) return "RAIN";
-  if (code >= 71 && code <= 77) return "SNOW";
-  if (code >= 80 && code <= 82) return "SHOWERS";
-  if (code >= 95) return "THUNDERSTORM";
-  return "FAIR";
+let setWeatherFxMode = null;
+
+function wmoCodeToCondition(code, isDay) {
+  const c = Number(code);
+  if (c === 0 || c === 1) {
+    return { label: "CLEAR", mode: isDay === 0 ? "stars" : "sun" };
+  }
+  if (c === 2 || c === 3) {
+    return { label: "CLOUDY", mode: "clouds" };
+  }
+  if (c === 45 || c === 48) {
+    return { label: "HAZE", mode: "haze" };
+  }
+  if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) {
+    return { label: "RAIN", mode: "rain" };
+  }
+  if (c >= 95 && c <= 99) {
+    return { label: "STORM", mode: "storm" };
+  }
+  return { label: "FAIR", mode: isDay === 0 ? "stars" : "sun" };
 }
 
 async function fetchWithTimeout(url, options, timeoutMs) {
@@ -368,21 +379,28 @@ async function fetchWithTimeout(url, options, timeoutMs) {
 async function fetchWeather() {
   const { city, lat, lon } = PROFILE_DATA.weather;
   const badge = document.getElementById("weather-badge");
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day`;
   try {
     const res = await fetchWithTimeout(url, {}, 4000);
     if (!res.ok) throw new Error("Weather request failed");
     const data = await res.json();
-    const cw = data && data.current_weather;
-    if (!cw) throw new Error("Missing current_weather");
-    const temp = Math.round(cw.temperature);
-    const cond = wmoCodeToText(cw.weathercode);
+    const cur = data && data.current;
+    if (!cur || typeof cur.temperature_2m !== "number") throw new Error("Missing current weather");
+    const temp = Math.round(cur.temperature_2m);
+    const isDay = Number(cur.is_day) === 0 ? 0 : 1;
+    const { label, mode } = wmoCodeToCondition(cur.weather_code, isDay);
     if (badge) {
-      badge.textContent = `${city.toUpperCase()}: ${temp}°C // ${cond}`;
+      badge.textContent = `${city.toUpperCase()}: ${temp}°C // ${label}`;
+    }
+    if (typeof setWeatherFxMode === "function") {
+      setWeatherFxMode(mode);
     }
   } catch (_err) {
     if (badge) {
       badge.textContent = "DUBAI, UAE";
+    }
+    if (typeof setWeatherFxMode === "function") {
+      setWeatherFxMode("ambient");
     }
   }
 }
@@ -734,74 +752,123 @@ function renderVisitorDashboard() {
   }
 }
 
+function applyVisitorPayload(data) {
+  if (!data || !Array.isArray(data.cities)) return;
+  const validCities = data.cities
+    .filter(
+      (item) =>
+        item &&
+        typeof item.city === "string" &&
+        item.city.trim().length > 0 &&
+        Number.isFinite(Number(item.lat)) &&
+        Number.isFinite(Number(item.lon))
+    )
+    .map((item) => ({
+      city: item.city.trim().slice(0, 40),
+      country: typeof item.country === "string" ? item.country.trim().slice(0, 48) : "",
+      code: typeof item.code === "string" ? item.code.trim().slice(0, 4) : "",
+      lat: Number(item.lat),
+      lon: Number(item.lon),
+      count: Math.max(1, Number(item.count) || 1)
+    }));
+
+  visitorTelemetry = {
+    totalVisits: Number(data.totalVisits) || validCities.length,
+    todayVisits: Number(data.todayVisits) || 0,
+    countryCount: Number(data.countryCount) || 0,
+    cityCount: Number(data.cityCount) || validCities.length,
+    latestVisit: data.latestVisit || null,
+    cities: validCities.length > 0 ? validCities : visitorTelemetry.cities,
+    recent: Array.isArray(data.recent) ? data.recent : [],
+    topCountries: Array.isArray(data.topCountries) ? data.topCountries : []
+  };
+
+  renderVisitorDashboard();
+
+  const focusTarget = findLatestCityCoord(visitorTelemetry);
+  if (globeFocusCallback && focusTarget) {
+    globeFocusCallback(focusTarget.lat, focusTarget.lon);
+  }
+}
+
+function scheduleHumanVisitPost(endpoint) {
+  try {
+    if (sessionStorage.getItem("visit_logged") === "1") return;
+  } catch (_err) {
+    // Continue if storage is blocked
+  }
+
+  let delayElapsed = false;
+  let hasInteracted = false;
+  let postSent = false;
+
+  const interactionEvents = ["pointerdown", "keydown", "scroll", "touchstart"];
+
+  function cleanupListeners() {
+    interactionEvents.forEach((evt) => {
+      window.removeEventListener(evt, onInteraction);
+    });
+    document.removeEventListener("visibilitychange", tryPostVisit);
+  }
+
+  async function tryPostVisit() {
+    if (postSent || !delayElapsed || !hasInteracted) return;
+    if (document.visibilityState !== "visible") return;
+    postSent = true;
+    cleanupListeners();
+
+    try {
+      const res = await fetchWithTimeout(endpoint, { method: "POST" }, 5000);
+      if (!res.ok) return;
+      try {
+        sessionStorage.setItem("visit_logged", "1");
+      } catch (_err) {
+        // Ignore storage errors
+      }
+      const data = await res.json();
+      applyVisitorPayload(data);
+    } catch (_err) {
+      // Keep GET telemetry silently
+    }
+  }
+
+  function onInteraction() {
+    hasInteracted = true;
+    tryPostVisit();
+  }
+
+  interactionEvents.forEach((evt) => {
+    window.addEventListener(evt, onInteraction, { passive: true });
+  });
+  document.addEventListener("visibilitychange", tryPostVisit);
+
+  setTimeout(() => {
+    delayElapsed = true;
+    tryPostVisit();
+  }, 2500);
+}
+
 async function loadVisitorCities() {
   renderVisitorDashboard();
   const endpoint =
     (PROFILE_DATA.visitors && PROFILE_DATA.visitors.endpoint) ||
     "https://spotify-1bit.ananthakr1620.workers.dev/visit";
 
-  let alreadyLogged = false;
+  // 1. Immediately GET existing telemetry so globe & counters populate right away
   try {
-    alreadyLogged = sessionStorage.getItem("visit_logged") === "1";
-  } catch (_err) {
-    alreadyLogged = false;
-  }
-
-  try {
-    const method = alreadyLogged ? "GET" : "POST";
-    const res = await fetchWithTimeout(endpoint, { method }, 5000);
+    const res = await fetchWithTimeout(endpoint, { method: "GET" }, 5000);
     if (!res.ok) throw new Error("Visit endpoint failed");
-    if (!alreadyLogged) {
-      try {
-        sessionStorage.setItem("visit_logged", "1");
-      } catch (_err) {
-        // Ignore storage errors
-      }
-    }
     const data = await res.json();
-    if (data && Array.isArray(data.cities)) {
-      const validCities = data.cities
-        .filter(
-          (item) =>
-            item &&
-            typeof item.city === "string" &&
-            item.city.trim().length > 0 &&
-            Number.isFinite(Number(item.lat)) &&
-            Number.isFinite(Number(item.lon))
-        )
-        .map((item) => ({
-          city: item.city.trim().slice(0, 40),
-          country: typeof item.country === "string" ? item.country.trim().slice(0, 48) : "",
-          code: typeof item.code === "string" ? item.code.trim().slice(0, 4) : "",
-          lat: Number(item.lat),
-          lon: Number(item.lon),
-          count: Math.max(1, Number(item.count) || 1)
-        }));
-
-      visitorTelemetry = {
-        totalVisits: Number(data.totalVisits) || validCities.length,
-        todayVisits: Number(data.todayVisits) || 0,
-        countryCount: Number(data.countryCount) || 0,
-        cityCount: Number(data.cityCount) || validCities.length,
-        latestVisit: data.latestVisit || null,
-        cities: validCities.length > 0 ? validCities : visitorTelemetry.cities,
-        recent: Array.isArray(data.recent) ? data.recent : [],
-        topCountries: Array.isArray(data.topCountries) ? data.topCountries : []
-      };
-
-      renderVisitorDashboard();
-
-      const focusTarget = findLatestCityCoord(visitorTelemetry);
-      if (globeFocusCallback && focusTarget) {
-        globeFocusCallback(focusTarget.lat, focusTarget.lon);
-      }
-    }
+    applyVisitorPayload(data);
   } catch (_err) {
     const latestMetaEl = document.getElementById("stat-latest-meta");
     if (latestMetaEl) {
       latestMetaEl.textContent = "telemetry unavailable on current network";
     }
   }
+
+  // 2. Gate POST /visit on visible tab + 2500ms dwell + real human interaction
+  scheduleHumanVisitPost(endpoint);
 }
 
 function findLatestCityCoord(telemetry) {
@@ -1039,59 +1106,44 @@ function initGlobe() {
 }
 
 /* =======================================================
-   7. CV VIEW
+   7. CV VIEW (Executive Summary + LinkedIn Route)
    ======================================================= */
 function renderCv() {
   const cv = PROFILE_DATA.cv;
-  const dlBtn = document.getElementById("cv-download-btn");
-  dlBtn.href = sanitizeHref(cv.pdfPath, false) || "#";
-
-  document.getElementById("cv-header-name").textContent = PROFILE_DATA.name;
-  document.getElementById("cv-summary").textContent = cv.summary;
-
-  // Meta grid (location + public email only — no phone PII)
-  const metaGrid = document.getElementById("cv-meta-grid");
-  const safeMailHref = sanitizeHref(`mailto:${cv.email}`, false) || "#";
-  metaGrid.innerHTML = `
-    <div class="cv-meta-item">
-      <span class="cv-meta-label">LOCATION</span>
-      <span class="cv-meta-val">${escapeHtml(cv.location)}</span>
-    </div>
-    <div class="cv-meta-item">
-      <span class="cv-meta-label">EMAIL</span>
-      <a class="cv-meta-val" href="${escapeAttr(safeMailHref)}">${escapeHtml(cv.email)}</a>
-    </div>
-  `;
-
-  // Skills
+  const nameEl = document.getElementById("cv-header-name");
+  const roleEl = document.getElementById("cv-header-role");
+  const summaryEl = document.getElementById("cv-summary");
   const skillsEl = document.getElementById("cv-skills");
-  skillsEl.innerHTML = cv.skills
-    .map((s) => `<span class="tag">${escapeHtml(s)}</span>`)
-    .join("");
+  const snapshotEl = document.getElementById("cv-snapshot");
+  const linkedinBtn = document.getElementById("cv-linkedin-btn");
+  const emailBtn = document.getElementById("cv-email-btn");
 
-  // Experience & Education (reverse chronological from PROFILE_DATA.chapters)
-  const expEl = document.getElementById("cv-experience");
-  const reversedChapters = [...PROFILE_DATA.chapters].reverse();
-  expEl.innerHTML = reversedChapters
-    .map(
-      (ch) => `
-      <div class="cv-exp-item">
-        <div class="cv-exp-head">
-          <span>${escapeHtml(ch.title)}</span>
-          <span>${escapeHtml(ch.period)}</span>
-        </div>
-        <div class="cv-exp-org">${escapeHtml(ch.org)}</div>
-        <p class="cv-exp-summary">${escapeHtml(ch.summary)}</p>
-      </div>
-    `
-    )
-    .join("");
+  if (nameEl) nameEl.textContent = PROFILE_DATA.name;
+  if (roleEl && cv.role) roleEl.textContent = cv.role.toUpperCase();
+  if (summaryEl) summaryEl.textContent = cv.summary || "";
 
-  // Certifications
-  const certsEl = document.getElementById("cv-certifications");
-  certsEl.innerHTML = cv.certifications
-    .map((c) => `<li>${escapeHtml(c)}</li>`)
-    .join("");
+  if (skillsEl && Array.isArray(cv.skills)) {
+    skillsEl.innerHTML = cv.skills
+      .map((s) => `<span class="tag">${escapeHtml(s)}</span>`)
+      .join("");
+  }
+
+  if (snapshotEl && Array.isArray(cv.snapshot)) {
+    snapshotEl.innerHTML = cv.snapshot
+      .map((line) => `<li>${escapeHtml(line)}</li>`)
+      .join("");
+  }
+
+  if (linkedinBtn) {
+    const safeLinkedin = sanitizeHref(cv.linkedin, true);
+    if (safeLinkedin) linkedinBtn.href = safeLinkedin;
+  }
+
+  if (emailBtn && cv.email) {
+    const safeMail = sanitizeHref(`mailto:${cv.email}`, false);
+    if (safeMail) emailBtn.href = safeMail;
+    emailBtn.textContent = `[ EMAIL // ${cv.email} ]`;
+  }
 }
 
 /* =======================================================
@@ -1159,16 +1211,19 @@ function initThemeToggle() {
   });
 }
 
-function initSeasonalFx() {
+function initWeatherFx() {
   const canvas = document.getElementById("seasonal-canvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
   let rafId = null;
-  let flakes = [];
+  let particles = [];
   let cachedTheme = null;
   let cachedInk = "#f4f4f0";
+  let weatherMode = "ambient";
+  let tick = 0;
+  let nextLightningTick = 220;
 
   function getInitialPref() {
     try {
@@ -1198,16 +1253,83 @@ function initSeasonalFx() {
     canvas.height = window.innerHeight;
   }
 
-  function createFlakes() {
-    const count = Math.min(56, Math.max(28, Math.floor(window.innerWidth / 28)));
-    flakes = Array.from({ length: count }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
+  function buildParticles() {
+    const W = canvas.width || window.innerWidth;
+    const H = canvas.height || window.innerHeight;
+
+    if (weatherMode === "stars") {
+      const count = Math.min(64, Math.max(30, Math.floor(W / 24)));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * (H * 0.58),
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.02 + Math.random() * 0.04,
+        cross: Math.random() > 0.78
+      }));
+      return;
+    }
+
+    if (weatherMode === "sun") {
+      const count = Math.min(44, Math.max(22, Math.floor(W / 32)));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        w: Math.random() > 0.6 ? 4 : 2,
+        h: 2,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: -(0.18 + Math.random() * 0.32),
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.22 + Math.random() * 0.25
+      }));
+      return;
+    }
+
+    if (weatherMode === "clouds") {
+      const count = Math.min(18, Math.max(10, Math.floor(W / 90)));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * (H * 0.65),
+        w: 24 + Math.floor(Math.random() * 28),
+        vx: 0.14 + Math.random() * 0.22,
+        alpha: 0.2 + Math.random() * 0.18
+      }));
+      return;
+    }
+
+    if (weatherMode === "haze") {
+      const count = Math.min(34, Math.max(18, Math.floor(H / 28)));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        w: 14 + Math.floor(Math.random() * 22),
+        vx: 0.25 + Math.random() * 0.35,
+        alpha: 0.18 + Math.random() * 0.2
+      }));
+      return;
+    }
+
+    if (weatherMode === "rain" || weatherMode === "storm") {
+      const count = Math.min(72, Math.max(36, Math.floor(W / 20)));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: -1.1 - Math.random() * 0.6,
+        vy: 4.5 + Math.random() * 2.8,
+        alpha: 0.28 + Math.random() * 0.28
+      }));
+      return;
+    }
+
+    // Offline / ambient fallback: gentle 1-bit pixel drift
+    const count = Math.min(44, Math.max(24, Math.floor(W / 32)));
+    particles = Array.from({ length: count }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
       w: 2,
       h: Math.random() > 0.65 ? 4 : 2,
-      vy: 0.35 + Math.random() * 0.65,
-      vx: (Math.random() - 0.5) * 0.28,
-      alpha: 0.25 + Math.random() * 0.3
+      vy: 0.3 + Math.random() * 0.5,
+      vx: (Math.random() - 0.5) * 0.22,
+      alpha: 0.22 + Math.random() * 0.25
     }));
   }
 
@@ -1223,24 +1345,117 @@ function initSeasonalFx() {
 
   function frame() {
     if (fxState !== "on") return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    tick++;
+    const W = canvas.width;
+    const H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
     const ink = getInkColor();
     ctx.fillStyle = ink;
 
-    for (let i = 0; i < flakes.length; i++) {
-      const f = flakes[i];
-      f.y += f.vy;
-      f.x += f.vx;
-      if (f.y > canvas.height + 6) {
-        f.y = -6;
-        f.x = Math.random() * canvas.width;
+    if (weatherMode === "stars") {
+      for (let i = 0; i < particles.length; i++) {
+        const s = particles[i];
+        s.phase += s.speed;
+        const a = 0.16 + ((Math.sin(s.phase) + 1) * 0.5) * 0.42;
+        const px = Math.round(s.x);
+        const py = Math.round(s.y);
+        ctx.globalAlpha = a;
+        ctx.fillRect(px, py, 2, 2);
+        if (s.cross && a > 0.44) {
+          ctx.fillRect(px - 2, py, 6, 2);
+          ctx.fillRect(px, py - 2, 2, 6);
+        }
       }
-      if (f.x < -6) f.x = canvas.width + 4;
-      if (f.x > canvas.width + 6) f.x = -4;
-
-      ctx.globalAlpha = f.alpha;
-      ctx.fillRect(Math.round(f.x), Math.round(f.y), f.w, f.h);
+    } else if (weatherMode === "sun") {
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx + Math.sin(tick * 0.02 + p.phase) * 0.12;
+        p.y += p.vy;
+        if (p.y < -6) {
+          p.y = H + 4;
+          p.x = Math.random() * W;
+        }
+        if (p.x < -6) p.x = W + 4;
+        if (p.x > W + 6) p.x = -4;
+        ctx.globalAlpha = p.alpha;
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.w, p.h);
+      }
+    } else if (weatherMode === "clouds") {
+      for (let i = 0; i < particles.length; i++) {
+        const c = particles[i];
+        c.x += c.vx;
+        if (c.x > W + 40) {
+          c.x = -c.w - 16;
+          c.y = Math.random() * (H * 0.65);
+        }
+        ctx.globalAlpha = c.alpha;
+        const bx = Math.round(c.x);
+        const by = Math.round(c.y);
+        for (let dx = 0; dx < c.w; dx += 4) {
+          ctx.fillRect(bx + dx, by, 2, 2);
+          if (dx > 2 && dx < c.w - 4) {
+            ctx.fillRect(bx + dx + 2, by - 4, 2, 2);
+          }
+          if (dx < c.w - 2) {
+            ctx.fillRect(bx + dx + 2, by + 4, 2, 2);
+          }
+        }
+      }
+    } else if (weatherMode === "haze") {
+      for (let i = 0; i < particles.length; i++) {
+        const h = particles[i];
+        h.x += h.vx;
+        if (h.x > W + 24) {
+          h.x = -h.w - 12;
+          h.y = Math.random() * H;
+        }
+        ctx.globalAlpha = h.alpha;
+        const bx = Math.round(h.x);
+        const by = Math.round(h.y);
+        for (let dx = 0; dx < h.w; dx += 4) {
+          ctx.fillRect(bx + dx, by, 2, 2);
+        }
+      }
+    } else if (weatherMode === "rain" || weatherMode === "storm") {
+      for (let i = 0; i < particles.length; i++) {
+        const r = particles[i];
+        r.x += r.vx;
+        r.y += r.vy;
+        if (r.y > H + 12 || r.x < -12) {
+          r.y = -10;
+          r.x = Math.random() * (W + 80);
+        }
+        ctx.globalAlpha = r.alpha;
+        const px = Math.round(r.x);
+        const py = Math.round(r.y);
+        ctx.fillRect(px, py, 2, 2);
+        ctx.fillRect(px - 1, py + 3, 2, 2);
+        ctx.fillRect(px - 2, py + 6, 2, 2);
+      }
+      if (weatherMode === "storm" && tick >= nextLightningTick) {
+        if (tick < nextLightningTick + 3) {
+          ctx.globalAlpha = 0.08;
+          ctx.fillRect(0, 0, W, H);
+        } else {
+          nextLightningTick = tick + 180 + Math.floor(Math.random() * 240);
+        }
+      }
+    } else {
+      for (let i = 0; i < particles.length; i++) {
+        const f = particles[i];
+        f.y += f.vy;
+        f.x += f.vx;
+        if (f.y > H + 6) {
+          f.y = -6;
+          f.x = Math.random() * W;
+        }
+        if (f.x < -6) f.x = W + 4;
+        if (f.x > W + 6) f.x = -4;
+        ctx.globalAlpha = f.alpha;
+        ctx.fillRect(Math.round(f.x), Math.round(f.y), f.w, f.h);
+      }
     }
+
     ctx.globalAlpha = 1;
     rafId = requestAnimationFrame(frame);
   }
@@ -1248,7 +1463,7 @@ function initSeasonalFx() {
   function startFx() {
     canvas.hidden = false;
     resizeCanvas();
-    if (flakes.length === 0) createFlakes();
+    if (particles.length === 0) buildParticles();
     if (rafId !== null) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(frame);
   }
@@ -1262,10 +1477,23 @@ function initSeasonalFx() {
     canvas.hidden = true;
   }
 
+  setWeatherFxMode = (nextMode) => {
+    const valid = ["sun", "stars", "clouds", "haze", "rain", "storm", "ambient"];
+    const resolved = valid.includes(nextMode) ? nextMode : "ambient";
+    if (resolved === weatherMode && particles.length > 0) return;
+    weatherMode = resolved;
+    if (fxState === "on") {
+      resizeCanvas();
+      buildParticles();
+    } else {
+      particles = [];
+    }
+  };
+
   window.addEventListener("resize", () => {
     if (fxState !== "on") return;
     resizeCanvas();
-    createFlakes();
+    buildParticles();
   });
 
   document.addEventListener("click", (e) => {
@@ -1329,7 +1557,7 @@ function init() {
     updatedEl.textContent = PROFILE_DATA.lastUpdated.toUpperCase();
   }
   initThemeToggle();
-  initSeasonalFx();
+  initWeatherFx();
   initKeyboardShortcuts();
   initAvatar();
   renderAbout();

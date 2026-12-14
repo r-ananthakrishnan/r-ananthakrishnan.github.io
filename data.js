@@ -177,22 +177,22 @@ const PROFILE_DATA = {
     { title: "VIBE CODING & TINKERING", icon: "terminal" }
   ],
   cv: {
-    pdfPath: "./R_Ananthakrishnan_MEP_BIM_CV.pdf?v=2026-12-13",
+    role: "MEP BIM Lead / Coordinator // Dubai, UAE",
     email: "ananthakr1998@gmail.com",
+    linkedin: "https://www.linkedin.com/in/ananthakrishnan-r-298698260",
     location: "Dubai, UAE",
-    summary: "Mechanical Engineering graduate and MEP BIM Coordinator with 4.5+ years of GCC/UAE AEC experience delivering multi-disciplinary HVAC, plumbing, drainage, fire fighting, and infrastructure models (LOD 300–500), ISO 19650 CDE management, and custom Revit/Navisworks workflow automation.",
+    summary: "4.5+ years of GCC/UAE MEP BIM experience delivering multi-disciplinary HVAC, plumbing, drainage, fire fighting, and infrastructure models (LOD 300–500), ISO 19650 CDE management, and Revit/Navisworks 2024–2027 automation.",
     skills: [
-      "Revit MEP (2024–2027)",
-      "Navisworks Manage (2024–2027)",
+      "REVIT MEP (2024–2027)",
+      "NAVISWORKS MANAGE",
       "ACC / BIM 360 (ISO 19650)",
-      "DM / DCD Authority Submissions",
-      "C# / .NET API (4.8 – .NET 10)",
-      "Python Reporting & MCP"
+      "DM / DCD AUTHORITY SUBMISSIONS",
+      "C# / .NET API & MCP"
     ],
-    certifications: [
-      "ISO 19650 Digital Information Management — Plannerly (2025)",
-      "Post Graduate Diploma in Mechanical BIM",
-      "B.Tech in Mechanical Engineering — Saintgits College of Engineering, Kottayam"
+    snapshot: [
+      "MEP BIM Lead / Coordinator — ProBIM Architectural Prospective Drawings Services LLC, Dubai (Jan 2025 – Present)",
+      "BIM Coordinator — Al-Khoory Solutions, Dubai (Aug 2023 – Jan 2025) · BIM Modeler (MEP) — Commandtech CAD & IT (Feb 2022 – May 2023)",
+      "B.Tech in Mechanical Engineering (Saintgits) · PG Diploma in Mechanical BIM (CADBIM) · ISO 19650 Certified (Plannerly)"
     ]
   }
 };

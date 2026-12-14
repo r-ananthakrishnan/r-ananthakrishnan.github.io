@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=15" />
+  <link rel="stylesheet" href="./style.css?v=16" />
 </head>
 <body>
   <canvas id="seasonal-canvas" aria-hidden="true"></canvas>
@@ -37,7 +37,7 @@
             <span class="blink-square" aria-hidden="true"></span>
             <span>DXB // ONLINE</span>
           </span>
-          <button id="fx-toggle" class="theme-toggle-btn theme-btn" type="button" aria-label="Toggle seasonal pixel effect">[ FX: ON ]</button>
+          <button id="fx-toggle" class="theme-toggle-btn theme-btn" type="button" aria-label="Toggle live Dubai weather pixel effect">[ FX: ON ]</button>
           <button id="theme-toggle" type="button" class="theme-toggle-btn theme-btn" aria-label="Toggle color theme">[ LIGHT ]</button>
         </div>
       </div>
@@ -181,7 +181,7 @@
           </a>
           <a href="#/cv" class="directory-row" data-dir-route="cv">
             <span class="directory-title">CV</span>
-            <span class="directory-sub">curriculum vitae &amp; PDF dossier &rarr;</span>
+            <span class="directory-sub">executive summary &amp; LinkedIn &rarr;</span>
           </a>
         </nav>
       </section>
@@ -332,38 +332,34 @@
 
       <!-- ==================== VIEW: CV ==================== -->
       <section id="view-cv" class="view-section hidden" data-view="cv">
-        <div class="cv-download-bar">
-          <a id="cv-download-btn" class="btn btn--inverted cv-download-btn" href="./R_Ananthakrishnan_MEP_BIM_CV.pdf?v=2026-12-13" download target="_blank" rel="noopener noreferrer">
-            DOWNLOAD CV (PDF) &#8595;
-          </a>
-        </div>
-
         <article class="card">
           <div class="card-header">
             <span id="cv-header-name">R ANANTHAKRISHNAN</span>
-            <span>CURRICULUM VITAE</span>
+            <span id="cv-header-role">MEP BIM LEAD / COORDINATOR // DUBAI, UAE</span>
           </div>
 
-          <div class="cv-meta-grid" id="cv-meta-grid"></div>
-
           <div class="cv-block">
-            <h2 class="cv-block-title">PROFILE SUMMARY</h2>
+            <h2 class="cv-block-title">EXECUTIVE SUMMARY</h2>
             <p class="hero-bio" id="cv-summary"></p>
           </div>
 
           <div class="cv-block">
-            <h2 class="cv-block-title">CORE TECHNICAL STACK</h2>
+            <h2 class="cv-block-title">CORE STACK</h2>
             <div class="cv-skills" id="cv-skills"></div>
           </div>
 
           <div class="cv-block">
-            <h2 class="cv-block-title">EXPERIENCE &amp; EDUCATION</h2>
-            <div id="cv-experience"></div>
+            <h2 class="cv-block-title">CAREER &amp; EDUCATION SNAPSHOT</h2>
+            <ul class="cv-snapshot-list" id="cv-snapshot"></ul>
           </div>
 
-          <div class="cv-block">
-            <h2 class="cv-block-title">CERTIFICATIONS &amp; QUALIFICATIONS</h2>
-            <ul class="cv-cert-list" id="cv-certifications"></ul>
+          <div class="cv-block cv-actions" id="cv-actions">
+            <a id="cv-linkedin-btn" class="btn btn--inverted" href="https://www.linkedin.com/in/ananthakrishnan-r-298698260" target="_blank" rel="noopener noreferrer">
+              [ VIEW FULL PROFILE ON LINKEDIN &rarr; ]
+            </a>
+            <a id="cv-email-btn" class="btn" href="mailto:ananthakr1998@gmail.com">
+              [ EMAIL // ananthakr1998@gmail.com ]
+            </a>
           </div>
         </article>
       </section>
@@ -384,7 +380,7 @@
   </div>
 
   <script src="./land-data.js?v=1" defer></script>
-  <script src="./data.js?v=19" defer></script>
-  <script src="./app.js?v=3" defer></script>
+  <script src="./data.js?v=20" defer></script>
+  <script src="./app.js?v=4" defer></script>
 </body>
 </html>

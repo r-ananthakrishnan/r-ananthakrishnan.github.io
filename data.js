@@ -181,13 +181,14 @@ const PROFILE_DATA = {
     email: "ananthakr1998@gmail.com",
     linkedin: "https://www.linkedin.com/in/ananthakrishnan-r-298698260",
     location: "Dubai, UAE",
-    summary: "4.5+ years of GCC/UAE MEP BIM experience delivering multi-disciplinary HVAC, plumbing, drainage, fire fighting, and infrastructure models (LOD 300–500), ISO 19650 CDE management, and Revit/Navisworks 2024–2027 automation.",
+    summary: "Mechanical Engineer and MEP BIM Lead/Coordinator with 4.5+ years delivering multi-disciplinary HVAC, plumbing, drainage, fire protection, and infrastructure packages (LOD 300–500) across high-profile UAE & Saudi developments. Combines ISO 19650 CDE governance, Navisworks clash resolution, shop drawings, as-built deliverables, and DM/DCD authority submissions with custom C#/.NET Revit & Navisworks plugins, Revit MCP sheet annotation automation, and Python QA/QC workflows across Revit & Navisworks 2024–2027.",
     skills: [
       "REVIT MEP (2024–2027)",
       "NAVISWORKS MANAGE",
       "ACC / BIM 360 (ISO 19650)",
-      "DM / DCD AUTHORITY SUBMISSIONS",
-      "C# / .NET API & MCP"
+      "SHOP DRAWINGS, AS-BUILT & DM / DCD SUBMISSIONS",
+      "REVIT / NAVISWORKS PLUGINS (C# / .NET 4.8–10)",
+      "REVIT MCP ANNOTATION AUTOMATION & PYTHON QA/QC"
     ],
     snapshot: [
       "MEP BIM Lead / Coordinator — ProBIM Architectural Prospective Drawings Services LLC, Dubai (Jan 2025 – Present): Leading multi-project MEP coordination, shop drawings, and authority submissions across sports & leisure venues, luxury hospitality, waterfront villas, master-planned communities, and commercial high-rise developments alongside internal Revit/Navisworks 2024–2027 plugins and MCP annotation automation.",

@@ -190,9 +190,10 @@ const PROFILE_DATA = {
       "C# / .NET API & MCP"
     ],
     snapshot: [
-      "MEP BIM Lead / Coordinator — ProBIM Architectural Prospective Drawings Services LLC, Dubai (Jan 2025 – Present)",
-      "BIM Coordinator — Al-Khoory Solutions, Dubai (Aug 2023 – Jan 2025) · BIM Modeler (MEP) — Commandtech CAD & IT (Feb 2022 – May 2023)",
-      "B.Tech in Mechanical Engineering (Saintgits) · PG Diploma in Mechanical BIM (CADBIM) · ISO 19650 Certified (Plannerly)"
+      "MEP BIM Lead / Coordinator — ProBIM Architectural Prospective Drawings Services LLC, Dubai (Jan 2025 – Present): Leading multi-project MEP coordination, shop drawings, and authority submissions across sports & leisure venues, luxury hospitality, waterfront villas, master-planned communities, and commercial high-rise developments alongside internal Revit/Navisworks 2024–2027 plugins and MCP annotation automation.",
+      "BIM Coordinator — Al-Khoory Solutions, Dubai (Aug 2023 – Jan 2025): Managed ISO 19650 BIM 360 CDE workflows, multidisciplinary clash resolution, shop drawings, and as-built deliverables across luxury branded residences, waterfront mixed-use towers, and high-rise residential developments.",
+      "BIM Modeler (MEP) — Commandtech CAD & IT (Feb 2022 – May 2023): Delivered LOD 300–400 MEP models and coordinated shop drawings across healthcare facilities, luxury island resorts, and high-rise residential projects.",
+      "B.Tech in Mechanical Engineering (Saintgits) · PG Diploma in Mechanical BIM (CADBIM)"
     ]
   }
 };

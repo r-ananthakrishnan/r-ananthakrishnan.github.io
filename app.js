@@ -772,12 +772,22 @@ function applyVisitorPayload(data) {
       count: Math.max(1, Number(item.count) || 1)
     }));
 
+  const edgeYou =
+    data.you &&
+    typeof data.you.lat === "number" &&
+    typeof data.you.lon === "number" &&
+    Number.isFinite(data.you.lat) &&
+    Number.isFinite(data.you.lon)
+      ? { lat: data.you.lat, lon: data.you.lon }
+      : null;
+
   visitorTelemetry = {
     totalVisits: Number(data.totalVisits) || validCities.length,
     todayVisits: Number(data.todayVisits) || 0,
     countryCount: Number(data.countryCount) || 0,
     cityCount: Number(data.cityCount) || validCities.length,
     latestVisit: data.latestVisit || null,
+    you: edgeYou,
     cities: validCities.length > 0 ? validCities : visitorTelemetry.cities,
     recent: Array.isArray(data.recent) ? data.recent : [],
     topCountries: Array.isArray(data.topCountries) ? data.topCountries : []
@@ -785,7 +795,7 @@ function applyVisitorPayload(data) {
 
   renderVisitorDashboard();
 
-  const focusTarget = findLatestCityCoord(visitorTelemetry);
+  const focusTarget = resolveYouCoord(visitorTelemetry);
   if (globeFocusCallback && focusTarget) {
     globeFocusCallback(focusTarget.lat, focusTarget.lon);
   }
@@ -871,6 +881,52 @@ async function loadVisitorCities() {
   scheduleHumanVisitPost(endpoint);
 }
 
+const TIMEZONE_COORDS = {
+  "Asia/Dubai": { lat: 25.2, lon: 55.27 },
+  "Asia/Kolkata": { lat: 9.93, lon: 76.27 },
+  "Asia/Calcutta": { lat: 9.93, lon: 76.27 },
+  "Asia/Riyadh": { lat: 24.71, lon: 46.68 },
+  "Asia/Qatar": { lat: 25.29, lon: 51.53 },
+  "Asia/Muscat": { lat: 23.59, lon: 58.38 },
+  "Asia/Singapore": { lat: 1.35, lon: 103.82 },
+  "Asia/Tokyo": { lat: 35.68, lon: 139.65 },
+  "Europe/London": { lat: 51.51, lon: -0.13 },
+  "Europe/Berlin": { lat: 52.52, lon: 13.41 },
+  "Europe/Paris": { lat: 48.86, lon: 2.35 },
+  "America/New_York": { lat: 40.71, lon: -74.01 },
+  "America/Chicago": { lat: 41.88, lon: -87.63 },
+  "America/Los_Angeles": { lat: 34.05, lon: -118.24 },
+  "Australia/Sydney": { lat: -33.87, lon: 151.21 }
+};
+
+function getOfflineTimezoneCoord() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz && TIMEZONE_COORDS[tz]) {
+      return TIMEZONE_COORDS[tz];
+    }
+  } catch (_err) {
+    // Ignore Intl errors
+  }
+  return null;
+}
+
+function resolveYouCoord(telemetry) {
+  if (
+    telemetry &&
+    telemetry.you &&
+    typeof telemetry.you.lat === "number" &&
+    typeof telemetry.you.lon === "number" &&
+    Number.isFinite(telemetry.you.lat) &&
+    Number.isFinite(telemetry.you.lon)
+  ) {
+    return { lat: telemetry.you.lat, lon: telemetry.you.lon };
+  }
+  const tzCoord = getOfflineTimezoneCoord();
+  if (tzCoord) return tzCoord;
+  return findLatestCityCoord(telemetry) || { lat: 25.2, lon: 55.27 };
+}
+
 function findLatestCityCoord(telemetry) {
   const cities = Array.isArray(telemetry.cities) ? telemetry.cities : [];
   if (cities.length === 0) return null;
@@ -933,9 +989,10 @@ function initGlobe() {
     }
   }
 
-  // Default initial rotation centered on Dubai / Indian Ocean (55°E, 20°N)
-  let rotLon = 55 * DEG2RAD;
-  let rotLat = 20 * DEG2RAD;
+  // Initial rotation centered on Worker edge coords (data.you), timezone fallback, or Dubai
+  const initialTarget = resolveYouCoord(visitorTelemetry);
+  let rotLon = initialTarget.lon * DEG2RAD;
+  let rotLat = initialTarget.lat * DEG2RAD;
   let targetLon = null;
   let targetLat = null;
   let isDragging = false;
@@ -1037,10 +1094,10 @@ function initGlobe() {
       ctx.fillRect(Math.round(px) - 1, Math.round(py) - 1, 2, 2);
     }
 
-    // Visitor city squares & latestVisit target reticle at full contrast
+    // Visitor city squares & "you, roughly" target reticle at full contrast
     ctx.globalAlpha = 1;
     const cities = Array.isArray(visitorTelemetry.cities) ? visitorTelemetry.cities : [];
-    const latestCoord = findLatestCityCoord(visitorTelemetry);
+    const youCoord = resolveYouCoord(visitorTelemetry);
 
     cities.forEach((entry) => {
       const p = projectLatLon(entry.lat, entry.lon, cosRotLat, sinRotLat);
@@ -1049,10 +1106,19 @@ function initGlobe() {
       const px = Math.round(p.x);
       const py = Math.round(p.y);
       const count = Math.max(1, Number(entry.count) || 1);
-      const isLatest = latestCoord && entry.city === latestCoord.city && entry.lat === latestCoord.lat;
+      const size = Math.min(7, Math.max(4, 3 + Math.round(Math.log2(count + 1))));
+      const half = Math.floor(size / 2);
+      ctx.fillStyle = surfaceColor;
+      ctx.fillRect(px - half - 1, py - half - 1, size + 2, size + 2);
+      ctx.fillStyle = inkColor;
+      ctx.fillRect(px - half, py - half, size, size);
+    });
 
-      if (isLatest) {
-        // Double-square target reticle ("you, roughly") with crisp cutout halo
+    if (youCoord) {
+      const yp = projectLatLon(youCoord.lat, youCoord.lon, cosRotLat, sinRotLat);
+      if (yp.z > 0.04) {
+        const px = Math.round(yp.x);
+        const py = Math.round(yp.y);
         const outer = Math.floor(tick / 20) % 2 === 0 ? 12 : 14;
         const halfOuter = Math.floor(outer / 2);
         ctx.fillStyle = surfaceColor;
@@ -1062,16 +1128,8 @@ function initGlobe() {
         ctx.strokeRect(px - halfOuter, py - halfOuter, outer, outer);
         ctx.fillStyle = inkColor;
         ctx.fillRect(px - 2, py - 2, 4, 4);
-      } else {
-        // High-contrast 4x4 to 7x7 px square scaled by visit count with 1px cutout border
-        const size = Math.min(7, Math.max(4, 3 + Math.round(Math.log2(count + 1))));
-        const half = Math.floor(size / 2);
-        ctx.fillStyle = surfaceColor;
-        ctx.fillRect(px - half - 1, py - half - 1, size + 2, size + 2);
-        ctx.fillStyle = inkColor;
-        ctx.fillRect(px - half, py - half, size, size);
       }
-    });
+    }
 
     requestAnimationFrame(draw);
   }
